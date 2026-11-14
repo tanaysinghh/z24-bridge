@@ -12,6 +12,12 @@ DESCRIPTIONS = {
     "lr3e-4": "Learning rate 3e-4 (baseline 1e-3)",
     "reg": "Stronger regularisation: weight decay 0.05, dropout 0.3",
     "wd5e-2": "Weight decay 0.05",
+    "mc_mixup": "Multi-channel + mixup (alpha 0.2)",
+    "mc_twarp": "Multi-channel + time warp (+-2 %)",
+    "mc_reg": "Multi-channel + weight decay 0.05, dropout 0.3",
+    "mc_lr3e-3": "Multi-channel + learning rate 3e-3",
+    "mc_lr3e-4": "Multi-channel + learning rate 3e-4",
+    "mc_lr6e-3": "Multi-channel + learning rate 6e-3",
 }
 MR_DESCRIPTIONS = {
     "mr_val_alpha": "Ridge alpha chosen on setup 7 (Review 2 protocol)",
@@ -45,12 +51,14 @@ def torch_rows(prefix):
     return rows
 
 
-def table(rows, base_key="base"):
-    base = next((r for r in rows if r["key"] == base_key), None)
-    lines = ["| Run | Change | Train window | Val window | Val recording | Delta val window vs base | Best epoch |", "|---|---|---|---|---|---|---|"]
-    for r in rows:
-        delta = f"{100 * (r['val_w'] - base['val_w']):+.1f}" if base else ""
-        lines.append(f"| {r['key']} | {r['desc']} | {pct(r['train'])} | {pct(r['val_w'])} | {pct(r['val_s'])} | {delta} | {r['best_epoch']} |")
+def table(rows):
+    by_key = {r["key"]: r for r in rows}
+    lines = ["| Run | Change | Train window | Val window | Val recording | Reference | Delta val window | Best epoch |", "|---|---|---|---|---|---|---|---|"]
+    order = sorted(rows, key=lambda r: (r["key"].startswith("mc"), r["key"] != "base", r["key"] != "mc", r["key"]))
+    for r in order:
+        ref = "mc" if r["key"].startswith("mc_") else ("base" if r["key"] != "base" else None)
+        delta = f"{100 * (r['val_w'] - by_key[ref]['val_w']):+.1f}" if ref in by_key else ""
+        lines.append(f"| {r['key']} | {r['desc']} | {pct(r['train'])} | {pct(r['val_w'])} | {pct(r['val_s'])} | {ref or '-'} | {delta} | {r['best_epoch']} |")
     return "\n".join(lines)
 
 

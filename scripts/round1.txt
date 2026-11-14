@@ -1,0 +1,3 @@
+wavenet exp/wn_base --epochs 50 --patience 20
+wavenet exp/wn_mc --epochs 50 --patience 20 --data z24_ch22-26_w2000_s1000
+wavenet exp/wn_jitscale --epochs 50 --patience 20 --jitter 0.05 --scale 0.1

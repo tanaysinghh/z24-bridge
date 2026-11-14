@@ -1,0 +1,2 @@
+wavenet exp/wn_mc_lr6e-3 --epochs 50 --patience 20 --data z24_ch22-26_w2000_s1000 --lr 6e-3
+inceptiontime exp/it_lr3e-3 --epochs 50 --patience 20 --lr 3e-3
