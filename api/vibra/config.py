@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACTS_DIR = Path(os.environ.get("VIBRA_ARTIFACTS", ROOT / "artifacts"))
+ARTIFACTS_DIR = Path(os.environ.get("VIBRA_ARTIFACTS", ROOT.parent / "deploy" / "artifacts"))
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_CHANNELS = 32

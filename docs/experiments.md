@@ -83,4 +83,4 @@ Deltas are in percentage points against the reference of each row; values come f
 | InceptionTime | channel 22 | unchanged from Review 2: peak LR 1e-3, weight decay 0.01, label smoothing 0.1, random crop + sign flip | 80, patience 25, checkpoint on setup 7 |
 | MiniRocket | channels 22-26 | multivariate MiniRocket, 10k kernels, ridge alpha by leave-one-setup-out CV over setups 1-6 | n/a |
 
-Each final configuration was retrained with seeds 42, 1 and 2 under the full protocol and evaluated once on the test setups. Checkpoints are in `models/final/` (not tracked); the seed-42 models are exported to ONNX in `api/artifacts/`.
+Each final configuration was retrained with seeds 42, 1 and 2 under the full protocol and evaluated once on the test setups. Checkpoints are in `models/final/` (not tracked); the seed-42 models are exported to ONNX in `deploy/artifacts/`.

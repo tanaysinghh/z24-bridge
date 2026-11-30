@@ -1,0 +1,522 @@
+{
+  "channels": [
+    22,
+    23,
+    24,
+    25,
+    26
+  ],
+  "note": "Test-set recordings (setups 8-9, first 60 s segment of each). Signals are band-passed exactly as in the evaluation pipeline. 'expected' is the evaluation pipeline's recording-level ensemble prediction for the same recording.",
+  "samples": [
+    {
+      "id": "c00-s8",
+      "row": 0,
+      "label": 0,
+      "scenario": "Reference 1",
+      "group": "Healthy",
+      "setup": 8,
+      "segment_id": 70,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 16,
+        "scenario": "6 tendons ruptured",
+        "probability": 0.28180351853370667
+      }
+    },
+    {
+      "id": "c00-s9",
+      "row": 1,
+      "label": 0,
+      "scenario": "Reference 1",
+      "group": "Healthy",
+      "setup": 9,
+      "segment_id": 80,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 1,
+        "scenario": "Settlement system installed",
+        "probability": 0.18653222918510437
+      }
+    },
+    {
+      "id": "c01-s8",
+      "row": 2,
+      "label": 1,
+      "scenario": "Settlement system installed",
+      "group": "Healthy",
+      "setup": 8,
+      "segment_id": 160,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 3,
+        "scenario": "Pier -40 mm",
+        "probability": 0.1669992357492447
+      }
+    },
+    {
+      "id": "c01-s9",
+      "row": 3,
+      "label": 1,
+      "scenario": "Settlement system installed",
+      "group": "Healthy",
+      "setup": 9,
+      "segment_id": 170,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 16,
+        "scenario": "6 tendons ruptured",
+        "probability": 0.12265279144048691
+      }
+    },
+    {
+      "id": "c02-s8",
+      "row": 4,
+      "label": 2,
+      "scenario": "Pier -20 mm",
+      "group": "Settlement",
+      "setup": 8,
+      "segment_id": 250,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 2,
+        "scenario": "Pier -20 mm",
+        "probability": 0.16277626156806946
+      }
+    },
+    {
+      "id": "c02-s9",
+      "row": 5,
+      "label": 2,
+      "scenario": "Pier -20 mm",
+      "group": "Settlement",
+      "setup": 9,
+      "segment_id": 260,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 2,
+        "scenario": "Pier -20 mm",
+        "probability": 0.23202911019325256
+      }
+    },
+    {
+      "id": "c03-s8",
+      "row": 6,
+      "label": 3,
+      "scenario": "Pier -40 mm",
+      "group": "Settlement",
+      "setup": 8,
+      "segment_id": 340,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 3,
+        "scenario": "Pier -40 mm",
+        "probability": 0.28263601660728455
+      }
+    },
+    {
+      "id": "c03-s9",
+      "row": 7,
+      "label": 3,
+      "scenario": "Pier -40 mm",
+      "group": "Settlement",
+      "setup": 9,
+      "segment_id": 350,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 3,
+        "scenario": "Pier -40 mm",
+        "probability": 0.16224581003189087
+      }
+    },
+    {
+      "id": "c04-s8",
+      "row": 8,
+      "label": 4,
+      "scenario": "Pier -80 mm",
+      "group": "Settlement",
+      "setup": 8,
+      "segment_id": 430,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 4,
+        "scenario": "Pier -80 mm",
+        "probability": 0.17323392629623413
+      }
+    },
+    {
+      "id": "c04-s9",
+      "row": 9,
+      "label": 4,
+      "scenario": "Pier -80 mm",
+      "group": "Settlement",
+      "setup": 9,
+      "segment_id": 440,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 1,
+        "scenario": "Settlement system installed",
+        "probability": 0.12293773144483566
+      }
+    },
+    {
+      "id": "c05-s8",
+      "row": 10,
+      "label": 5,
+      "scenario": "Pier -95 mm",
+      "group": "Settlement",
+      "setup": 8,
+      "segment_id": 520,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 5,
+        "scenario": "Pier -95 mm",
+        "probability": 0.15307073295116425
+      }
+    },
+    {
+      "id": "c05-s9",
+      "row": 11,
+      "label": 5,
+      "scenario": "Pier -95 mm",
+      "group": "Settlement",
+      "setup": 9,
+      "segment_id": 530,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 5,
+        "scenario": "Pier -95 mm",
+        "probability": 0.21374188363552094
+      }
+    },
+    {
+      "id": "c06-s8",
+      "row": 12,
+      "label": 6,
+      "scenario": "Foundation tilt",
+      "group": "Foundation",
+      "setup": 8,
+      "segment_id": 610,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.19545361399650574
+      }
+    },
+    {
+      "id": "c06-s9",
+      "row": 13,
+      "label": 6,
+      "scenario": "Foundation tilt",
+      "group": "Foundation",
+      "setup": 9,
+      "segment_id": 620,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 6,
+        "scenario": "Foundation tilt",
+        "probability": 0.2780737578868866
+      }
+    },
+    {
+      "id": "c07-s8",
+      "row": 14,
+      "label": 7,
+      "scenario": "Reference 2",
+      "group": "Healthy",
+      "setup": 8,
+      "segment_id": 700,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.12862920761108398
+      }
+    },
+    {
+      "id": "c07-s9",
+      "row": 15,
+      "label": 7,
+      "scenario": "Reference 2",
+      "group": "Healthy",
+      "setup": 9,
+      "segment_id": 710,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 7,
+        "scenario": "Reference 2",
+        "probability": 0.19998404383659363
+      }
+    },
+    {
+      "id": "c08-s8",
+      "row": 16,
+      "label": 8,
+      "scenario": "Spalling 12 m2",
+      "group": "Hinge",
+      "setup": 8,
+      "segment_id": 790,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 8,
+        "scenario": "Spalling 12 m2",
+        "probability": 0.2024189680814743
+      }
+    },
+    {
+      "id": "c08-s9",
+      "row": 17,
+      "label": 8,
+      "scenario": "Spalling 12 m2",
+      "group": "Hinge",
+      "setup": 9,
+      "segment_id": 800,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 3,
+        "scenario": "Pier -40 mm",
+        "probability": 0.1639564037322998
+      }
+    },
+    {
+      "id": "c09-s8",
+      "row": 18,
+      "label": 9,
+      "scenario": "Spalling 24 m2",
+      "group": "Hinge",
+      "setup": 8,
+      "segment_id": 880,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 8,
+        "scenario": "Spalling 12 m2",
+        "probability": 0.14184948801994324
+      }
+    },
+    {
+      "id": "c09-s9",
+      "row": 19,
+      "label": 9,
+      "scenario": "Spalling 24 m2",
+      "group": "Hinge",
+      "setup": 9,
+      "segment_id": 890,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 9,
+        "scenario": "Spalling 24 m2",
+        "probability": 0.15384572744369507
+      }
+    },
+    {
+      "id": "c10-s8",
+      "row": 20,
+      "label": 10,
+      "scenario": "Landslide",
+      "group": "Foundation",
+      "setup": 8,
+      "segment_id": 970,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.21538671851158142
+      }
+    },
+    {
+      "id": "c10-s9",
+      "row": 21,
+      "label": 10,
+      "scenario": "Landslide",
+      "group": "Foundation",
+      "setup": 9,
+      "segment_id": 980,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.11935064941644669
+      }
+    },
+    {
+      "id": "c11-s8",
+      "row": 22,
+      "label": 11,
+      "scenario": "Concrete hinge failure",
+      "group": "Hinge",
+      "setup": 8,
+      "segment_id": 1060,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.19258110225200653
+      }
+    },
+    {
+      "id": "c11-s9",
+      "row": 23,
+      "label": 11,
+      "scenario": "Concrete hinge failure",
+      "group": "Hinge",
+      "setup": 9,
+      "segment_id": 1070,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.1018252819776535
+      }
+    },
+    {
+      "id": "c12-s8",
+      "row": 24,
+      "label": 12,
+      "scenario": "2 anchor heads failed",
+      "group": "Tendon",
+      "setup": 8,
+      "segment_id": 1150,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.15018512308597565
+      }
+    },
+    {
+      "id": "c12-s9",
+      "row": 25,
+      "label": 12,
+      "scenario": "2 anchor heads failed",
+      "group": "Tendon",
+      "setup": 9,
+      "segment_id": 1160,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.15088821947574615
+      }
+    },
+    {
+      "id": "c13-s8",
+      "row": 26,
+      "label": 13,
+      "scenario": "4 anchor heads failed",
+      "group": "Tendon",
+      "setup": 8,
+      "segment_id": 1240,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.2018033266067505
+      }
+    },
+    {
+      "id": "c13-s9",
+      "row": 27,
+      "label": 13,
+      "scenario": "4 anchor heads failed",
+      "group": "Tendon",
+      "setup": 9,
+      "segment_id": 1250,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.30729013681411743
+      }
+    },
+    {
+      "id": "c14-s8",
+      "row": 28,
+      "label": 14,
+      "scenario": "2 tendons ruptured",
+      "group": "Tendon",
+      "setup": 8,
+      "segment_id": 1330,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 11,
+        "scenario": "Concrete hinge failure",
+        "probability": 0.18245995044708252
+      }
+    },
+    {
+      "id": "c14-s9",
+      "row": 29,
+      "label": 14,
+      "scenario": "2 tendons ruptured",
+      "group": "Tendon",
+      "setup": 9,
+      "segment_id": 1340,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 15,
+        "scenario": "4 tendons ruptured",
+        "probability": 0.22288422286510468
+      }
+    },
+    {
+      "id": "c15-s8",
+      "row": 30,
+      "label": 15,
+      "scenario": "4 tendons ruptured",
+      "group": "Tendon",
+      "setup": 8,
+      "segment_id": 1420,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 15,
+        "scenario": "4 tendons ruptured",
+        "probability": 0.11455199867486954
+      }
+    },
+    {
+      "id": "c15-s9",
+      "row": 31,
+      "label": 15,
+      "scenario": "4 tendons ruptured",
+      "group": "Tendon",
+      "setup": 9,
+      "segment_id": 1430,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 15,
+        "scenario": "4 tendons ruptured",
+        "probability": 0.21242700517177582
+      }
+    },
+    {
+      "id": "c16-s8",
+      "row": 32,
+      "label": 16,
+      "scenario": "6 tendons ruptured",
+      "group": "Tendon",
+      "setup": 8,
+      "segment_id": 1510,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 16,
+        "scenario": "6 tendons ruptured",
+        "probability": 0.20691628754138947
+      }
+    },
+    {
+      "id": "c16-s9",
+      "row": 33,
+      "label": 16,
+      "scenario": "6 tendons ruptured",
+      "group": "Tendon",
+      "setup": 9,
+      "segment_id": 1520,
+      "duration_s": 60.0,
+      "expected": {
+        "label": 16,
+        "scenario": "6 tendons ruptured",
+        "probability": 0.17295941710472107
+      }
+    }
+  ]
+}

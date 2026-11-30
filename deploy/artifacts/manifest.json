@@ -1,0 +1,215 @@
+{
+  "version": "2026-11-30",
+  "seed": 42,
+  "preprocessing": {
+    "fs": 100.0,
+    "band": [
+      0.5,
+      30.0
+    ],
+    "filter_order": 4,
+    "window": 2000,
+    "stride": 1000
+  },
+  "models": {
+    "wavenet": {
+      "file": "wavenet.onnx",
+      "type": "onnx",
+      "channels": [
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "n_classes": 17,
+      "source_run": "final/wavenet_s42",
+      "name": "WaveNet",
+      "temperature": 2.655763344153204
+    },
+    "inceptiontime": {
+      "file": "inceptiontime.onnx",
+      "type": "onnx",
+      "channels": [
+        22
+      ],
+      "n_classes": 17,
+      "source_run": "final/inceptiontime_s42",
+      "name": "InceptionTime",
+      "temperature": 1.5604337802360013
+    },
+    "minirocket": {
+      "file": "minirocket.npz",
+      "type": "minirocket",
+      "channels": [
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "n_classes": 17,
+      "source_run": "final/minirocket_s42",
+      "name": "MiniRocket",
+      "temperature": 0.5755111287094268
+    }
+  },
+  "ensemble": {
+    "method": "val_weighted_average",
+    "label": "Validation-weighted average ensemble",
+    "order": [
+      "wavenet",
+      "inceptiontime",
+      "minirocket"
+    ],
+    "file": "stacking.npz",
+    "weights": {
+      "wavenet": 0.42395297575312274,
+      "inceptiontime": 0.34313005143277003,
+      "minirocket": 0.23291697281410728
+    }
+  },
+  "hierarchy": {
+    "stage1": {
+      "file": "hier_stage1.onnx",
+      "type": "onnx",
+      "channels": [
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "n_classes": 5,
+      "source_run": "hier/wavenet_group_s42"
+    },
+    "specialists": {
+      "Healthy": {
+        "file": "hier_healthy.onnx",
+        "type": "onnx",
+        "channels": [
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "n_classes": 3,
+        "source_run": "hier/wavenet_Healthy_s42",
+        "members": [
+          0,
+          1,
+          7
+        ]
+      },
+      "Settlement": {
+        "file": "hier_settlement.onnx",
+        "type": "onnx",
+        "channels": [
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "n_classes": 4,
+        "source_run": "hier/wavenet_Settlement_s42",
+        "members": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "Foundation": {
+        "file": "hier_foundation.onnx",
+        "type": "onnx",
+        "channels": [
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "n_classes": 2,
+        "source_run": "hier/wavenet_Foundation_s42",
+        "members": [
+          6,
+          10
+        ]
+      },
+      "Hinge": {
+        "file": "hier_hinge.onnx",
+        "type": "onnx",
+        "channels": [
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "n_classes": 3,
+        "source_run": "hier/wavenet_Hinge_s42",
+        "members": [
+          8,
+          9,
+          11
+        ]
+      },
+      "Tendon": {
+        "file": "hier_tendon.onnx",
+        "type": "onnx",
+        "channels": [
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "n_classes": 5,
+        "source_run": "hier/wavenet_Tendon_s42",
+        "members": [
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      }
+    }
+  },
+  "samples": {
+    "file": "samples.npz",
+    "index": "samples.json"
+  },
+  "upload_examples": [
+    {
+      "label": 0,
+      "scenario": "Reference 1",
+      "csv": "samples/z24_test_setup8_scenario00_ch22-26.csv",
+      "npy": "samples/z24_test_setup8_scenario00_ch22-26.npy",
+      "segment_id": 73
+    },
+    {
+      "label": 4,
+      "scenario": "Pier -80 mm",
+      "csv": "samples/z24_test_setup8_scenario04_ch22-26.csv",
+      "npy": "samples/z24_test_setup8_scenario04_ch22-26.npy",
+      "segment_id": 433
+    },
+    {
+      "label": 11,
+      "scenario": "Concrete hinge failure",
+      "csv": "samples/z24_test_setup8_scenario11_ch22-26.csv",
+      "npy": "samples/z24_test_setup8_scenario11_ch22-26.npy",
+      "segment_id": 1063
+    },
+    {
+      "label": 16,
+      "scenario": "6 tendons ruptured",
+      "csv": "samples/z24_test_setup8_scenario16_ch22-26.csv",
+      "npy": "samples/z24_test_setup8_scenario16_ch22-26.npy",
+      "segment_id": 1513
+    }
+  ]
+}

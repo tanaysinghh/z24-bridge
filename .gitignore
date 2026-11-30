@@ -32,3 +32,10 @@ lightning_logs/
 Thumbs.db
 .vscode/
 .idea/
+
+!deploy/artifacts/*.npz
+!deploy/artifacts/*.onnx
+!web/public/samples/*.npy
+node_modules/
+web/dist/
+.vercel/

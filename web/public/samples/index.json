@@ -1,0 +1,30 @@
+[
+  {
+    "label": 0,
+    "scenario": "Reference 1",
+    "csv": "samples/z24_test_setup8_scenario00_ch22-26.csv",
+    "npy": "samples/z24_test_setup8_scenario00_ch22-26.npy",
+    "segment_id": 73
+  },
+  {
+    "label": 4,
+    "scenario": "Pier -80 mm",
+    "csv": "samples/z24_test_setup8_scenario04_ch22-26.csv",
+    "npy": "samples/z24_test_setup8_scenario04_ch22-26.npy",
+    "segment_id": 433
+  },
+  {
+    "label": 11,
+    "scenario": "Concrete hinge failure",
+    "csv": "samples/z24_test_setup8_scenario11_ch22-26.csv",
+    "npy": "samples/z24_test_setup8_scenario11_ch22-26.npy",
+    "segment_id": 1063
+  },
+  {
+    "label": 16,
+    "scenario": "6 tendons ruptured",
+    "csv": "samples/z24_test_setup8_scenario16_ch22-26.csv",
+    "npy": "samples/z24_test_setup8_scenario16_ch22-26.npy",
+    "segment_id": 1513
+  }
+]

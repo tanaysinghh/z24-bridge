@@ -1,0 +1,290 @@
+{
+  "built_in_samples": {
+    "n": 34,
+    "label_match_rate": 0.9705882352941176,
+    "max_probability_difference": 0.00603381508520176,
+    "note": "Built-in samples are pre-filtered exactly as in evaluation; differences come only from fp32 ONNX vs bf16 PyTorch inference.",
+    "rows": [
+      {
+        "id": "c00-s8",
+        "label": 0,
+        "expected_label": 16,
+        "app_label": 16,
+        "expected_probability": 0.28180351853370667,
+        "app_probability": 0.2839802680185768
+      },
+      {
+        "id": "c00-s9",
+        "label": 0,
+        "expected_label": 1,
+        "app_label": 1,
+        "expected_probability": 0.18653222918510437,
+        "app_probability": 0.18466228717156688
+      },
+      {
+        "id": "c01-s8",
+        "label": 1,
+        "expected_label": 3,
+        "app_label": 3,
+        "expected_probability": 0.1669992357492447,
+        "app_probability": 0.16704110867564634
+      },
+      {
+        "id": "c01-s9",
+        "label": 1,
+        "expected_label": 16,
+        "app_label": 16,
+        "expected_probability": 0.12265279144048691,
+        "app_probability": 0.12341717242985237
+      },
+      {
+        "id": "c02-s8",
+        "label": 2,
+        "expected_label": 2,
+        "app_label": 2,
+        "expected_probability": 0.16277626156806946,
+        "app_probability": 0.15869925130138615
+      },
+      {
+        "id": "c02-s9",
+        "label": 2,
+        "expected_label": 2,
+        "app_label": 2,
+        "expected_probability": 0.23202911019325256,
+        "app_probability": 0.22884150358137234
+      },
+      {
+        "id": "c03-s8",
+        "label": 3,
+        "expected_label": 3,
+        "app_label": 3,
+        "expected_probability": 0.28263601660728455,
+        "app_probability": 0.2802556168762654
+      },
+      {
+        "id": "c03-s9",
+        "label": 3,
+        "expected_label": 3,
+        "app_label": 3,
+        "expected_probability": 0.16224581003189087,
+        "app_probability": 0.16135426816958984
+      },
+      {
+        "id": "c04-s8",
+        "label": 4,
+        "expected_label": 4,
+        "app_label": 4,
+        "expected_probability": 0.17323392629623413,
+        "app_probability": 0.17558146096173116
+      },
+      {
+        "id": "c04-s9",
+        "label": 4,
+        "expected_label": 1,
+        "app_label": 1,
+        "expected_probability": 0.12293773144483566,
+        "app_probability": 0.12437477658867517
+      },
+      {
+        "id": "c05-s8",
+        "label": 5,
+        "expected_label": 5,
+        "app_label": 5,
+        "expected_probability": 0.15307073295116425,
+        "app_probability": 0.15483682813760688
+      },
+      {
+        "id": "c05-s9",
+        "label": 5,
+        "expected_label": 5,
+        "app_label": 5,
+        "expected_probability": 0.21374188363552094,
+        "app_probability": 0.21659752030681087
+      },
+      {
+        "id": "c06-s8",
+        "label": 6,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.19545361399650574,
+        "app_probability": 0.1968621510427741
+      },
+      {
+        "id": "c06-s9",
+        "label": 6,
+        "expected_label": 6,
+        "app_label": 6,
+        "expected_probability": 0.2780737578868866,
+        "app_probability": 0.27290837969001175
+      },
+      {
+        "id": "c07-s8",
+        "label": 7,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.12862920761108398,
+        "app_probability": 0.12840545033317316
+      },
+      {
+        "id": "c07-s9",
+        "label": 7,
+        "expected_label": 7,
+        "app_label": 7,
+        "expected_probability": 0.19998404383659363,
+        "app_probability": 0.1961074084985918
+      },
+      {
+        "id": "c08-s8",
+        "label": 8,
+        "expected_label": 8,
+        "app_label": 8,
+        "expected_probability": 0.2024189680814743,
+        "app_probability": 0.2049283387746817
+      },
+      {
+        "id": "c08-s9",
+        "label": 8,
+        "expected_label": 3,
+        "app_label": 8,
+        "expected_probability": 0.1639564037322998,
+        "app_probability": 0.1617934981757503
+      },
+      {
+        "id": "c09-s8",
+        "label": 9,
+        "expected_label": 8,
+        "app_label": 8,
+        "expected_probability": 0.14184948801994324,
+        "app_probability": 0.14197672108740378
+      },
+      {
+        "id": "c09-s9",
+        "label": 9,
+        "expected_label": 9,
+        "app_label": 9,
+        "expected_probability": 0.15384572744369507,
+        "app_probability": 0.15987954252889683
+      },
+      {
+        "id": "c10-s8",
+        "label": 10,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.21538671851158142,
+        "app_probability": 0.21522519678488863
+      },
+      {
+        "id": "c10-s9",
+        "label": 10,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.11935064941644669,
+        "app_probability": 0.11917442556734094
+      },
+      {
+        "id": "c11-s8",
+        "label": 11,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.19258110225200653,
+        "app_probability": 0.19176204538966915
+      },
+      {
+        "id": "c11-s9",
+        "label": 11,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.1018252819776535,
+        "app_probability": 0.10083756321959787
+      },
+      {
+        "id": "c12-s8",
+        "label": 12,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.15018512308597565,
+        "app_probability": 0.15024212316376465
+      },
+      {
+        "id": "c12-s9",
+        "label": 12,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.15088821947574615,
+        "app_probability": 0.15067666129574295
+      },
+      {
+        "id": "c13-s8",
+        "label": 13,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.2018033266067505,
+        "app_probability": 0.20197602404526496
+      },
+      {
+        "id": "c13-s9",
+        "label": 13,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.30729013681411743,
+        "app_probability": 0.3080065170529484
+      },
+      {
+        "id": "c14-s8",
+        "label": 14,
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.18245995044708252,
+        "app_probability": 0.18199290732134796
+      },
+      {
+        "id": "c14-s9",
+        "label": 14,
+        "expected_label": 15,
+        "app_label": 15,
+        "expected_probability": 0.22288422286510468,
+        "app_probability": 0.22641416583547233
+      },
+      {
+        "id": "c15-s8",
+        "label": 15,
+        "expected_label": 15,
+        "app_label": 15,
+        "expected_probability": 0.11455199867486954,
+        "app_probability": 0.11763794061866946
+      },
+      {
+        "id": "c15-s9",
+        "label": 15,
+        "expected_label": 15,
+        "app_label": 15,
+        "expected_probability": 0.21242700517177582,
+        "app_probability": 0.216003820617994
+      },
+      {
+        "id": "c16-s8",
+        "label": 16,
+        "expected_label": 16,
+        "app_label": 16,
+        "expected_probability": 0.20691628754138947,
+        "app_probability": 0.20966047928623302
+      },
+      {
+        "id": "c16-s9",
+        "label": 16,
+        "expected_label": 16,
+        "app_label": 16,
+        "expected_probability": 0.17295941710472107,
+        "app_probability": 0.17458816170867453
+      }
+    ]
+  },
+  "raw_upload_path": {
+    "n_recordings": 340,
+    "accuracy": 0.5058823529411764,
+    "hierarchy_group_accuracy": 0.5352941176470588,
+    "evaluation_pipeline_accuracy_same_seed": 0.5029411764705882,
+    "median_inference_seconds_local_cpu": 1.3244729000143707,
+    "note": "Each raw 60 s test recording is band-passed on its own (as an upload would be), instead of as part of its 600 s setup record as in evaluation, so edge effects can change a few decisions."
+  }
+}

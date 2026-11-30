@@ -20,7 +20,7 @@ from src.train.common import MODELS_DIR, RESULTS_DIR
 
 ROOT = Path(__file__).resolve().parents[2]
 API = ROOT / "api"
-ART = API / "artifacts"
+ART = ROOT / "deploy" / "artifacts"
 WEB_SAMPLES = ROOT / "web" / "public" / "samples"
 SHARED = {"taxonomy.py": ROOT / "src" / "taxonomy.py", "rul.py": ROOT / "src" / "rul.py", "minirocket_numpy.py": ROOT / "src" / "inference" / "minirocket_numpy.py"}
 NAMES = {"wavenet": "WaveNet", "inceptiontime": "InceptionTime", "minirocket": "MiniRocket"}
@@ -141,8 +141,8 @@ def build_upload_examples():
         x = np.asarray(raw[sid, SAMPLE_CHANNELS, :], dtype=np.float32)
         stem = f"z24_test_setup8_scenario{c:02d}"
         t = np.arange(x.shape[1]) / 100.0
-        lines = ["time_s,ch22"] + [f"{ti:.2f},{v:.6g}" for ti, v in zip(t, x[0])]
-        (WEB_SAMPLES / f"{stem}_ch22.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        lines = ["time_s," + ",".join(f"ch{ch}" for ch in SAMPLE_CHANNELS)] + [f"{ti:.2f}," + ",".join(f"{v:.6g}" for v in row) for ti, row in zip(t, x.T)]
+        (WEB_SAMPLES / f"{stem}_ch22-26.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
         np.save(WEB_SAMPLES / f"{stem}_ch22-26.npy", x)
         out.append({"label": c, "scenario": CLASS_NAMES[c], "csv": f"samples/{stem}_ch22-26.csv", "npy": f"samples/{stem}_ch22-26.npy", "segment_id": sid})
     (WEB_SAMPLES / "index.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
