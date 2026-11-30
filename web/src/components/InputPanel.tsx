@@ -98,7 +98,7 @@ export function InputPanel({ samples, samplesError, busy, onSample, onFile }: Pr
                   </option>
                 ))}
               </select>
-              <p className="mt-1.5 text-sm text-muted">{samplesError ? <span className="text-warn">{samplesError}</span> : 'One 60 s recording from the five reference sensors, never used for training or tuning.'}</p>
+              <p className="mt-1.5 text-sm text-muted">{samplesError ? <span className="text-warn">{samplesError}</span> : samples ? 'One 60 s recording from the five reference sensors, never used for training or tuning.' : 'Connecting to the API. The free server sleeps when idle, so the first load can take up to a minute.'}</p>
             </div>
             <button
               type="submit"

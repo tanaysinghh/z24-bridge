@@ -100,3 +100,59 @@ def split_counts():
 
 def chance_level(n_classes=17):
     return 100 / n_classes
+
+
+WEB_APP_URL = "https://vibradiagnose.vercel.app"
+API_DOCS_URL = "https://vibradiagnose-api.onrender.com/docs"
+REPO_URL = "https://github.com/tanaysinghh/z24-bridge"
+ARCH_NAMES = {"wavenet": "WaveNet", "inceptiontime": "InceptionTime", "minirocket": "MiniRocket"}
+METHOD_NAMES = {
+    "wavenet": "WaveNet",
+    "inceptiontime": "InceptionTime",
+    "minirocket": "MiniRocket",
+    "simple_average": "Simple average",
+    "val_weighted_average": "Validation-weighted average",
+    "stacking": "Stacking (logistic regression)",
+}
+HIER_NAMES = {
+    "stage1_dedicated": "Stage 1, dedicated group classifier",
+    "stage1_from_flat_ensemble": "Stage 1, group implied by the flat ensemble",
+    "end_to_end_hard": "Hierarchical end to end (hard routing)",
+    "end_to_end_soft": "Hierarchical end to end (soft routing)",
+    "end_to_end_hard_flat_stage1": "Flat-ensemble Stage 1 + specialists",
+    "flat_ensemble": "Flat ensemble, 17 classes",
+}
+
+
+def result_exists(name):
+    return (RESULTS / f"{name}.json").exists()
+
+
+def final_models():
+    return load_json("final_models") if result_exists("final_models") else None
+
+
+def ensemble():
+    return load_json("ensemble") if result_exists("ensemble") else None
+
+
+def hierarchical():
+    return load_json("hierarchical") if result_exists("hierarchical") else None
+
+
+def rul_results():
+    return load_json("rul") if result_exists("rul") else None
+
+
+def experiments_table():
+    path = RESULTS / "experiments_tables.md"
+    return path.read_text(encoding="utf-8") if path.exists() else ""
+
+
+def taxonomy():
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    from src.taxonomy import CLASS_TO_GROUP, DSI, GROUP_MEMBERS, GROUP_NAMES, TIERS
+
+    return {"groups": GROUP_NAMES, "members": GROUP_MEMBERS, "class_to_group": CLASS_TO_GROUP, "dsi": DSI, "tiers": TIERS}

@@ -8,13 +8,24 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from data import (
+    API_DOCS_URL,
+    ARCH_NAMES,
     DATASET_FACTS,
+    HIER_NAMES,
+    METHOD_NAMES,
+    REPO_URL,
     SHORT_NAMES,
     SPLITS,
+    WEB_APP_URL,
     chance_level,
-    model_summary,
+    ensemble,
+    experiments_table,
+    final_models,
+    hierarchical,
+    rul_results,
     scenario_names,
     split_counts,
+    taxonomy,
 )
 
 st.set_page_config(page_title="VibraDiagnose", page_icon="🌉", layout="wide", initial_sidebar_state="collapsed")
@@ -108,20 +119,19 @@ table.vd-table .tag {{ font-size: 0.72rem; font-weight: 600; color: {ACCENT}; bo
 .vd-card .t {{ font-size: 1.3rem; font-weight: 700; color: {INK}; margin-top: 0.5rem; letter-spacing: -0.01em; }}
 .vd-card .d {{ font-size: 1rem; color: {MUTED}; margin-top: 0.5rem; line-height: 1.55; }}
 .vd-pill {{ display: inline-block; font-size: 0.8rem; font-weight: 600; color: {INK_2}; background: {SURFACE_2}; border: 1px solid {LINE}; border-radius: 999px; padding: 0.22rem 0.7rem; margin: 0.9rem 0.35rem 0 0; }}
-.vd-road {{ position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2rem; margin: 3.4rem 0 1rem; }}
-.vd-road::before {{ content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: {LINE}; }}
-.vd-road::after {{ content: ""; position: absolute; top: 9px; left: 0; width: 20%; height: 2px; background: {ACCENT}; }}
-.vd-ph {{ position: relative; z-index: 1; padding-right: 0.6rem; }}
-.vd-ph .dot {{ width: 20px; height: 20px; border-radius: 50%; background: {SURFACE}; border: 2px solid {LINE}; }}
-.vd-ph.done .dot {{ background: {ACCENT}; border-color: {ACCENT}; }}
-.vd-ph.next .dot {{ border-color: {ACCENT}; box-shadow: 0 0 0 5px rgba(47, 111, 159, 0.14); }}
-.vd-ph .s {{ font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {FAINT}; margin-top: 1.2rem; }}
-.vd-ph.done .s, .vd-ph.next .s {{ color: {ACCENT}; }}
-.vd-ph .t {{ font-size: 1.2rem; font-weight: 700; color: {INK}; margin-top: 0.4rem; line-height: 1.3; }}
-.vd-ph.up .t {{ color: {INK_2}; }}
-.vd-ph .d {{ font-size: 0.95rem; color: {MUTED}; margin-top: 0.4rem; line-height: 1.5; }}
-.vd-here {{ position: absolute; top: -2.2rem; left: 0; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {ACCENT}; white-space: nowrap; }}
-@media (max-width: 900px) {{ .vd-road {{ grid-template-columns: 1fr; gap: 1.8rem; }} .vd-road::before, .vd-road::after {{ display: none; }} .vd-here {{ position: static; display: block; margin-bottom: 0.5rem; }} }}
+.vd-brand a {{ color: {ACCENT}; text-decoration: none; }}
+.vd-actions {{ display: flex; flex-wrap: wrap; gap: 0.8rem; margin: -1.4rem 0 2.6rem; }}
+.vd-btn {{ display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border-radius: 6px; border: 1px solid {ACCENT}; color: {ACCENT} !important; font-weight: 600; text-decoration: none !important; }}
+.vd-btn:first-child {{ background: {ACCENT}; color: #ffffff !important; }}
+.vd-steps.vd-steps-6 {{ grid-template-columns: repeat(6, minmax(0, 1fr)); }}
+@media (max-width: 1000px) {{ .vd-steps.vd-steps-6 {{ grid-template-columns: 1fr 1fr; row-gap: 1.6rem; }} }}
+.vd-warn {{ border: 1px solid #efd3c8; background: #fbefea; border-radius: 8px; padding: 1rem 1.2rem; color: {INK_2}; margin-bottom: 1.6rem; line-height: 1.55; }}
+.vd-done {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem 2rem; }}
+@media (max-width: 900px) {{ .vd-done {{ grid-template-columns: 1fr; }} }}
+.vd-done-item {{ border-top: 2px solid {ACCENT}; padding-top: 1rem; }}
+.vd-done-item .s {{ font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {GOOD}; }}
+.vd-done-item .t {{ font-size: 1.2rem; font-weight: 700; color: {INK}; margin-top: 0.4rem; }}
+.vd-done-item .d {{ font-size: 0.98rem; color: {MUTED}; margin-top: 0.35rem; line-height: 1.5; }}
 .vd-team {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }}
 .vd-member {{ border: 1px solid {LINE}; border-radius: 8px; padding: 1.5rem 1.5rem 1.3rem; background: {SURFACE}; }}
 .vd-avatar {{ width: 52px; height: 52px; border-radius: 50%; background: #eaf1f7; color: {ACCENT}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }}
@@ -130,6 +140,8 @@ table.vd-table .tag {{ font-size: 0.72rem; font-weight: 600; color: {ACCENT}; bo
 .vd-member .tags {{ margin-top: 0.3rem; }}
 </style>
 """
+
+
 
 
 def html(markup):
@@ -173,37 +185,66 @@ def show(fig):
     st.plotly_chart(fig, config={"displayModeBar": False}, width="stretch")
 
 
-def fmt_params(m):
-    if m["key"] == "minirocket":
-        return "10k kernels"
-    return f"{m['params'] / 1000:.0f}k"
-
-
 def initials(name):
     parts = name.split()
     return (parts[0][0] + parts[-1][0]).upper() if len(parts) > 1 else parts[0][:2].upper()
 
 
-def render_overview(models, chance):
-    best = max(models, key=lambda m: m["test_segment"][0])
+def pm(pair, digits=1):
+    return f'{pair[0]:.{digits}f}%<span class="pm">± {pair[1]:.{digits}f}</span>'
+
+
+def link_button(url, label):
+    return f'<a class="vd-btn" href="{url}" target="_blank" rel="noreferrer">{label} &nbsp;&#8599;</a>'
+
+
+def missing(name):
+    html(f'<div class="vd-caption">Result file <code>docs/results/{name}.json</code> is not available yet.</div>')
+
+
+def flat_rows(final, ens):
+    rows = []
+    if final:
+        for key, name in ARCH_NAMES.items():
+            rows.append({"key": key, "name": name, "kind": "Base model", **final["summary"][key]})
+    if ens:
+        for key in ("simple_average", "val_weighted_average", "stacking"):
+            rows.append({"key": key, "name": METHOD_NAMES[key], "kind": "Ensemble", **{k: v for k, v in ens["summary"][key].items()}})
+    return rows
+
+
+def headline(final, ens, hier, rul):
+    rows = flat_rows(final, ens)
+    best = max(rows, key=lambda r: r["test_segment_acc"][0]) if rows else None
+    primary = ens["primary_method"] if ens else None
+    return {
+        "best": best,
+        "primary": primary,
+        "primary_test": ens["summary"][primary]["test_segment_acc"] if ens else None,
+        "stage1": hier["summary"]["stage1_dedicated"]["test_segment_acc"] if hier else None,
+        "hier": hier["summary"]["end_to_end_hard"]["test_segment_acc"] if hier else None,
+        "rho": rul["summary"]["test_spearman_rho"] if rul else None,
+    }
+
+
+def render_overview(final, ens, hier, rul, chance):
+    h = headline(final, ens, hier, rul)
     html('<div class="vd-hero">VibraDiagnose</div>')
-    html('<div class="vd-lede">Identifying structural damage on the Z24 Bridge from a single accelerometer, using deep learning on real vibration data.</div>')
-    html(
-        '<div class="vd-grid vd-4">'
-        + stat("17", "Damage scenarios", "Progressive damage tests")
-        + stat("1,530", "Bridge recordings", "60 s each, real data")
-        + stat(str(len(models)), "Models trained", "Three seeds each")
-        + stat(f"{best['test_segment'][0]:.1f}%", f"Best accuracy · {best['name']}", f"{best['test_segment'][0] / chance:.1f}× chance on unseen setups", highlight=True)
-        + "</div>"
-    )
+    html('<div class="vd-lede">Identifying structural damage on the Z24 Bridge from its fixed reference accelerometers, then estimating damage severity, a model-based remaining useful life and the maintenance action.</div>')
+    html(f'<div class="vd-actions">{link_button(WEB_APP_URL, "Open the web app")}{link_button(REPO_URL, "Source code")}</div>')
+    cards = [stat("17", "Damage scenarios", "Progressive damage tests"), stat("1,530", "Bridge recordings", "60 s each, real data")]
+    if h["best"]:
+        cards.append(stat(f"{h['best']['test_segment_acc'][0]:.1f}%", f"Best 17-class accuracy · {h['best']['name']}", f"{h['best']['test_segment_acc'][0] / chance:.1f}× chance on unseen setups", highlight=True))
+    if h["stage1"]:
+        cards.append(stat(f"{h['stage1'][0]:.1f}%", "Damage group identified", "Hierarchical Stage 1, 5 groups"))
+    html('<div class="vd-grid vd-4">' + "".join(cards) + "</div>")
     subheading("At a glance")
-    html(
-        '<div class="vd-grid vd-3">'
-        + '<div class="vd-col"><div class="k">Work completed</div><div class="t">Data, pipeline and three models</div><div class="d">Real Z24 dataset, verified preprocessing, WaveNet, MiniRocket and InceptionTime trained and compared.</div></div>'
-        + f'<div class="vd-col"><div class="k">Leading model</div><div class="t">{best["name"]}</div><div class="d">{best["test_segment"][0]:.1f}% per recording, {best["test_window"][0]:.1f}% per 20 s window.</div></div>'
-        + '<div class="vd-col"><div class="k">Next up</div><div class="t">Ensemble and hierarchical classification</div><div class="d">Combine the three models and classify damage family before stage.</div></div>'
-        + "</div>"
-    )
+    cols = [
+        ("Models", "WaveNet, InceptionTime, MiniRocket", "Improved with multi-sensor input and tuned on validation only, three seeds each."),
+        ("Combined", METHOD_NAMES.get(h["primary"], "Ensemble"), f"{h['primary_test'][0]:.1f}% per recording on held-out setups." if h["primary_test"] else "Stacked on out-of-fold predictions."),
+        ("Prognosis", "Severity index and remaining life", f"Predicted severity follows the defined ordering with Spearman ρ = {h['rho'][0]:.2f} on test data." if h["rho"] else "Model-based, with 90% intervals."),
+    ]
+    html('<div class="vd-grid vd-3">' + "".join(f'<div class="vd-col"><div class="k">{k}</div><div class="t">{t}</div><div class="d">{d}</div></div>' for k, t, d in cols) + "</div>")
 
 
 def render_dataset(names):
@@ -229,94 +270,73 @@ def render_dataset(names):
             hovertemplate="<b>%{customdata}</b><br>" + label + ": %{x} recordings<extra></extra>",
         )
     base_layout(fig, 600, barmode="stack", bargap=0.35)
-    fig.update_layout(legend=dict(traceorder="normal"))
     fig.update_yaxes(autorange="reversed", tickfont=dict(size=13, color=INK), gridcolor="rgba(0,0,0,0)", linecolor="rgba(0,0,0,0)")
     fig.update_xaxes(title=dict(text="Recordings per scenario", font=dict(color=MUTED, size=12)), range=[0, 92], dtick=10)
     subheading("Recordings per damage scenario")
     show(fig)
     html('<div class="vd-caption">Balanced by design: 90 recordings per scenario, split by sensor setup into 60 train, 10 validation and 20 test.</div>')
-
-
-def render_pipeline(models):
-    heading("Pipeline", "From raw vibration to a damage diagnosis.")
-    names = [m["name"] for m in models]
-    steps = [
-        ("01", "Raw data", "1,530 recordings, 27 sensors, 60 s at 100 Hz"),
-        ("02", "Preprocessing", "One fixed sensor, band-pass filtered, cut into 20 s windows"),
-        ("03", "Model training", f"{', '.join(names[:-1])} and {names[-1]}, three seeds each"),
-        ("04", "Evaluation", "Tested only on sensor setups never seen in training"),
-    ]
+    tax = taxonomy()
+    subheading("Damage groups used by the hierarchical classifier")
     html(
-        '<div class="vd-steps">'
-        + "".join(f'<div class="vd-step"><div class="num">{n}</div><div class="t">{t}</div><div class="d">{d}</div></div>' for n, t, d in steps)
-        + "</div>"
-    )
-    subheading("Preprocessing")
-    kv = [
-        ("Channel", "Fixed sensor #22"),
-        ("Band-pass", "0.5 – 30 Hz"),
-        ("Windows", "20 s, 50% overlap"),
-        ("Normalisation", "Z-score per window"),
-        ("Split", "Setups 1–6 / 7 / 8–9"),
-    ]
-    html('<div class="vd-kv">' + "".join(f'<div><div class="k">{k}</div><div class="v">{v}</div></div>' for k, v in kv) + "</div>")
-
-
-def render_results(models, chance):
-    best = max(models, key=lambda m: m["test_segment"][0])
-    ordered = sorted(models, key=lambda m: -m["test_segment"][0])
-    heading("Model comparison", f"Accuracy on held-out sensor setups, mean of three seeds. Chance is {chance:.1f}%.")
-    html(
-        f'<div class="vd-best"><div><div class="k">Best performer</div><div class="name">{best["name"]}</div></div>'
-        f'<div><div class="big">{best["test_segment"][0]:.1f}%</div><div class="l">per 60 s recording</div></div>'
-        f'<div><div class="mid">{best["test_window"][0]:.1f}%</div><div class="l">per 20 s window</div></div>'
-        f'<div><div class="mid">{best["test_segment"][0] / chance:.1f}×</div><div class="l">better than chance</div></div></div>'
-    )
-    rows = []
-    for m in ordered:
-        top = m is best
-        tag = '<span class="tag">BEST</span>' if top else ""
-        tw, ts, vw = m["test_window"], m["test_segment"], m["val_window"]
-        rows.append(
-            f'<tr class="{"top" if top else ""}"><td>{m["name"]}{tag}</td><td>{fmt_params(m)}</td>'
-            f'<td>{ts[0]:.1f}%<span class="pm">± {ts[1]:.1f}</span></td>'
-            f'<td>{tw[0]:.1f}%<span class="pm">± {tw[1]:.1f}</span></td>'
-            f'<td>{vw[0]:.1f}%<span class="pm">± {vw[1]:.1f}</span></td></tr>'
-        )
-    html(
-        '<table class="vd-table"><thead><tr><th>Model</th><th>Parameters</th><th>Test, per recording</th><th>Test, per window</th><th>Validation, per window</th></tr></thead><tbody>'
-        + "".join(rows)
+        '<table class="vd-table"><thead><tr><th>Group</th><th style="text-align:left">Scenarios</th></tr></thead><tbody>'
+        + "".join(f'<tr><td>{g}</td><td style="text-align:left">{", ".join(SHORT_NAMES[c] for c in tax["members"][g])}</td></tr>' for g in tax["groups"])
         + "</tbody></table>"
     )
 
+
+def render_pipeline(final):
+    heading("Pipeline", "From raw vibration to a diagnosis, a severity index and a remaining-life estimate.")
+    channels = "5 fixed sensors (22-26)" if final and final["models"]["wavenet"]["in_channels"] > 1 else "Fixed sensor #22"
+    steps = [
+        ("01", "Raw data", "1,530 recordings, 27 sensors, 60 s at 100 Hz"),
+        ("02", "Preprocessing", f"{channels}, band-pass filtered, 20 s windows"),
+        ("03", "Three models", "WaveNet, InceptionTime, MiniRocket, three seeds each"),
+        ("04", "Ensemble", "Stacking on out-of-fold predictions"),
+        ("05", "Hierarchy", "Damage group first, then the exact scenario"),
+        ("06", "Severity and RUL", "Severity index, Monte Carlo remaining life, action"),
+    ]
+    html('<div class="vd-steps vd-steps-6">' + "".join(f'<div class="vd-step"><div class="num">{n}</div><div class="t">{t}</div><div class="d">{d}</div></div>' for n, t, d in steps) + "</div>")
+    subheading("Preprocessing")
+    kv = [("Channels", channels), ("Band-pass", "0.5 – 30 Hz"), ("Windows", "20 s, 50% overlap"), ("Normalisation", "Z-score per window"), ("Split", "Setups 1–6 / 7 / 8–9")]
+    html('<div class="vd-kv">' + "".join(f'<div><div class="k">{k}</div><div class="v">{v}</div></div>' for k, v in kv) + "</div>")
+    table = experiments_table()
+    if table:
+        subheading("Improvement experiments, validation setup only")
+        st.markdown(table.replace("## ", "#### "))
+        html('<div class="vd-caption">Every configuration was chosen on validation setup 7. Screening runs never computed test metrics.</div>')
+
+
+def accuracy_bars(rows, chance, height=430, ymax=None):
     fig = go.Figure()
-    for key, label in (("test_segment", "Per recording (60 s)"), ("test_window", "Per window (20 s)")):
+    for key, label, color in (("test_segment_acc", "Per recording (60 s)", ACCENT), ("test_window_acc", "Per window (20 s)", ACCENT_LIGHT)):
         fig.add_bar(
-            x=[m["name"] for m in ordered],
-            y=[m[key][0] for m in ordered],
-            error_y=dict(type="data", array=[m[key][1] for m in ordered], color=FAINT, thickness=1.2, width=5),
+            x=[r["name"] for r in rows],
+            y=[r[key][0] for r in rows],
+            error_y=dict(type="data", array=[r[key][1] for r in rows], color=FAINT, thickness=1.2, width=5),
             name=label,
-            marker=dict(color=METRIC_COLORS[key], line=dict(color=SURFACE, width=2), cornerradius=3),
-            text=[f"{m[key][0]:.1f}%" for m in ordered],
+            marker=dict(color=color, line=dict(color=SURFACE, width=2), cornerradius=3),
+            text=[f"{r[key][0]:.1f}%" for r in rows],
             textposition="inside",
             insidetextanchor="end",
-            textfont=dict(color="#ffffff" if key == "test_segment" else INK, size=15),
+            textfont=dict(color="#ffffff" if key == "test_segment_acc" else INK, size=14),
             hovertemplate="<b>%{x}</b><br>" + label + ": %{y:.1f}%<extra></extra>",
         )
     fig.add_hline(y=chance, line=dict(color=FAINT, width=1.5, dash="dash"))
     fig.add_annotation(x=1, xref="paper", y=chance, text=f"Chance {chance:.1f}%", showarrow=False, yshift=11, xanchor="right", font=dict(color=MUTED, size=12))
-    base_layout(fig, 430, barmode="group", bargap=0.38, bargroupgap=0.06)
-    fig.update_yaxes(range=[0, 52], ticksuffix="%", dtick=10)
-    fig.update_xaxes(tickfont=dict(size=15, color=INK), gridcolor="rgba(0,0,0,0)")
-    subheading("Test accuracy")
-    show(fig)
+    top = ymax or (max(r["test_segment_acc"][0] for r in rows) + 12)
+    base_layout(fig, height, barmode="group", bargap=0.34, bargroupgap=0.06)
+    fig.update_yaxes(range=[0, top], ticksuffix="%", dtick=10)
+    fig.update_xaxes(tickfont=dict(size=14, color=INK), gridcolor="rgba(0,0,0,0)")
+    return fig
 
-    z = [m["recall"] for m in ordered]
+
+def recall_heatmap(rows, height):
+    z = [[100 * v for v in r["recall"]] for r in rows]
     heat = go.Figure(
         go.Heatmap(
             z=z,
             x=SHORT_NAMES,
-            y=[m["name"] for m in ordered],
+            y=[r["name"] for r in rows],
             colorscale=HEAT_SCALE,
             zmin=0,
             zmax=100,
@@ -329,60 +349,199 @@ def render_results(models, chance):
             hovertemplate="<b>%{y}</b><br>%{x}<br>Recall %{z:.0f}%<extra></extra>",
         )
     )
-    base_layout(heat, 290)
+    base_layout(heat, height)
     heat.update_xaxes(tickangle=-40, tickfont=dict(size=12), gridcolor="rgba(0,0,0,0)", linecolor="rgba(0,0,0,0)")
     heat.update_yaxes(autorange="reversed", tickfont=dict(size=14, color=INK), gridcolor="rgba(0,0,0,0)", linecolor="rgba(0,0,0,0)")
-    subheading("Recall per damage scenario, test set")
-    show(heat)
+    return heat
 
-    right = [
-        "<b>Pier settlement.</b> Deep models reach 75–100% on the 20, 80 and 95 mm stages.",
-        "<b>Severe tendon rupture.</b> Six ruptured tendons recognised 90–100% by the deep models.",
-        "<b>Damage family.</b> Usually right even when the exact stage is wrong.",
-    ]
-    wrong = [
-        "<b>Neighbouring stages.</b> 2 vs 4 tendons, 2 vs 4 anchor heads.",
-        "<b>Reference 1.</b> Read as “6 tendons ruptured”, most likely a temperature effect.",
-        "<b>Settlement system installed.</b> Indistinguishable from the undamaged bridge.",
-    ]
+
+def render_results(final, chance):
+    if not final:
+        heading("Base models")
+        return missing("final_models")
+    rows = [{"key": k, "name": n, **final["summary"][k], "base": final["review2_baseline"][k], "recall": final["models"][k]["test_recall_segment_seed42"], "in": final["models"][k]["in_channels"]} for k, n in ARCH_NAMES.items()]
+    rows.sort(key=lambda r: -r["test_segment_acc"][0])
+    best = rows[0]
+    heading("Base models", f"Final versions after Part 1 improvements. Accuracy on held-out sensor setups, mean of three seeds. Chance is {chance:.1f}%.")
+    html(
+        f'<div class="vd-best"><div><div class="k">Best base model</div><div class="name">{best["name"]}</div></div>'
+        f'<div><div class="big">{best["test_segment_acc"][0]:.1f}%</div><div class="l">per 60 s recording</div></div>'
+        f'<div><div class="mid">{best["test_window_acc"][0]:.1f}%</div><div class="l">per 20 s window</div></div>'
+        f'<div><div class="mid">{best["test_segment_acc"][0] - best["base"]["test_segment_acc"][0]:+.1f}</div><div class="l">points vs Review 2</div></div></div>'
+    )
+    body = "".join(
+        f'<tr class="{"top" if r is best else ""}"><td>{r["name"]}</td><td>{r["in"]} ch</td><td>{pm(r["test_segment_acc"])}</td><td>{pm(r["test_window_acc"])}</td>'
+        f'<td>{pm(r["val_segment_acc"])}</td><td>{r["base"]["test_segment_acc"][0]:.1f}%</td></tr>'
+        for r in rows
+    )
+    html('<table class="vd-table"><thead><tr><th>Model</th><th>Input</th><th>Test, per recording</th><th>Test, per window</th><th>Validation, per recording</th><th>Review 2 test, per recording</th></tr></thead><tbody>' + body + "</tbody></table>")
+    subheading("Test accuracy")
+    show(accuracy_bars(rows, chance))
+    subheading("Recall per damage scenario, test set, seed 42")
+    show(recall_heatmap(rows, 290))
+    strong = sorted(range(17), key=lambda c: -max(r["recall"][c] for r in rows))[:4]
+    weak = sorted(range(17), key=lambda c: max(r["recall"][c] for r in rows))[:4]
     html('<div style="height:1.6rem"></div>')
     c1, c2 = st.columns(2, gap="large")
     with c1:
-        html(f'<div class="vd-list" style="--c:{GOOD}"><div class="t">What the models get right</div><ul>' + "".join(f"<li>{x}</li>" for x in right) + "</ul></div>")
+        html(f'<div class="vd-list" style="--c:{GOOD}"><div class="t">Best recognised scenarios</div><ul>' + "".join(f"<li><b>{SHORT_NAMES[c]}</b>, up to {100 * max(r['recall'][c] for r in rows):.0f}% recall</li>" for c in strong) + "</ul></div>")
     with c2:
-        html(f'<div class="vd-list" style="--c:{WARN}"><div class="t">Where they struggle</div><ul>' + "".join(f"<li>{x}</li>" for x in wrong) + "</ul></div>")
-    html('<div class="vd-caption" style="margin-top:2rem">Prior work (Elios-Lab, IEEE OJIES 2024) reports 60–65% on 5- or 15-class subsets of the ambient data. That protocol is easier and not directly comparable to this 17-class, unseen-setup evaluation.</div>')
+        html(f'<div class="vd-list" style="--c:{WARN}"><div class="t">Hardest scenarios</div><ul>' + "".join(f"<li><b>{SHORT_NAMES[c]}</b>, at most {100 * max(r['recall'][c] for r in rows):.0f}% recall</li>" for c in weak) + "</ul></div>")
+
+
+def render_ensemble(final, ens, chance):
+    heading("Stacking ensemble", "WaveNet, InceptionTime and MiniRocket combined three ways. The meta-learner never saw the validation or test setups.")
+    if not ens:
+        return missing("ensemble")
+    rows = flat_rows(final, ens)
+    primary = ens["primary_method"]
+    rows.sort(key=lambda r: -r["test_segment_acc"][0])
+    body = "".join(
+        f'<tr class="{"top" if r["key"] == primary else ""}"><td>{r["name"]}{"<span class=tag>DEPLOYED</span>" if r["key"] == primary else ""}</td><td>{r["kind"]}</td>'
+        f'<td>{pm(r["test_segment_acc"])}</td><td>{pm(r["test_window_acc"])}</td><td>{pm(r["val_segment_acc"])}</td></tr>'
+        for r in rows
+    )
+    html('<table class="vd-table"><thead><tr><th>Method</th><th>Type</th><th>Test, per recording</th><th>Test, per window</th><th>Validation, per recording</th></tr></thead><tbody>' + body + "</tbody></table>")
+    html(f'<div class="vd-caption">Meta-learner: logistic regression on calibrated log-probabilities, fitted on {ens["n_oof_windows"]:,} out-of-fold windows from training setups 1–6 (C = {ens["meta_c"]:g}, chosen by leave-one-setup-out). The deployed method was chosen on validation recording accuracy.</div>')
+    subheading("Test accuracy")
+    show(accuracy_bars(rows, chance))
+    s42 = ens["per_seed"]["42"]["test"]
+    cm = s42[primary]["confusion_segment"]
+    fig = go.Figure(
+        go.Heatmap(
+            z=cm,
+            x=SHORT_NAMES,
+            y=SHORT_NAMES,
+            colorscale=HEAT_SCALE,
+            xgap=1,
+            ygap=1,
+            text=[[str(v) if v else "" for v in row] for row in cm],
+            texttemplate="%{text}",
+            textfont=dict(size=11),
+            showscale=False,
+            hovertemplate="True: %{y}<br>Predicted: %{x}<br>%{z} recordings<extra></extra>",
+        )
+    )
+    base_layout(fig, 640)
+    fig.update_xaxes(tickangle=-40, tickfont=dict(size=11), title=dict(text="Predicted", font=dict(color=MUTED, size=12)), gridcolor="rgba(0,0,0,0)")
+    fig.update_yaxes(autorange="reversed", tickfont=dict(size=11), title=dict(text="True", font=dict(color=MUTED, size=12)), gridcolor="rgba(0,0,0,0)")
+    subheading(f"Confusion matrix · {METHOD_NAMES[primary]} · test, seed 42")
+    show(fig)
+    html('<div class="vd-caption">20 test recordings per scenario. Rows are the true scenario.</div>')
+
+
+def render_hierarchical(hier, ens):
+    heading("Hierarchical classifier", "Stage 1 identifies the damage group; a specialist for that group then names the exact scenario.")
+    if not hier:
+        return missing("hierarchical")
+    s = hier["summary"]
+    html(
+        '<div class="vd-grid vd-4">'
+        + stat(f"{s['stage1_dedicated']['test_segment_acc'][0]:.1f}%", "Stage 1 · damage group", "5 groups, chance 20%", highlight=True)
+        + stat(f"{s['stage1_from_flat_ensemble']['test_segment_acc'][0]:.1f}%", "Group implied by flat ensemble", "Same 5 groups")
+        + stat(f"{s['end_to_end_hard']['test_segment_acc'][0]:.1f}%", "Hierarchical, 17 classes", "Hard routing, end to end")
+        + stat(f"{s['flat_ensemble']['test_segment_acc'][0]:.1f}%", "Flat ensemble, 17 classes", METHOD_NAMES.get(hier["flat_method"], ""))
+        + "</div>"
+    )
+    order = ["stage1_dedicated", "stage1_from_flat_ensemble", "end_to_end_hard", "end_to_end_soft", "end_to_end_hard_flat_stage1", "flat_ensemble"]
+    body = "".join(f'<tr><td>{HIER_NAMES[k]}</td><td>{pm(s[k]["test_segment_acc"])}</td><td>{pm(s[k]["test_window_acc"])}</td><td>{pm(s[k]["val_segment_acc"])}</td></tr>' for k in order)
+    subheading("Accuracy by level, test setups")
+    html('<table class="vd-table"><thead><tr><th>Level</th><th>Test, per recording</th><th>Test, per window</th><th>Validation, per recording</th></tr></thead><tbody>' + body + "</tbody></table>")
+    tax = taxonomy()
+    st2 = hier["stage2_summary"]
+    groups = tax["groups"]
+    fig = go.Figure()
+    fig.add_bar(x=groups, y=[st2[g]["test_segment_acc"][0] for g in groups], error_y=dict(type="data", array=[st2[g]["test_segment_acc"][1] for g in groups], color=FAINT, thickness=1.2, width=5), name="Specialist accuracy", marker=dict(color=ACCENT, cornerradius=3), text=[f"{st2[g]['test_segment_acc'][0]:.0f}%" for g in groups], textposition="inside", insidetextanchor="end", textfont=dict(color="#ffffff", size=14))
+    fig.add_scatter(x=groups, y=[100 / len(tax["members"][g]) for g in groups], mode="markers", name="Chance", marker=dict(symbol="line-ew", size=40, line=dict(width=2.5, color=WARN)))
+    base_layout(fig, 400)
+    fig.update_yaxes(range=[0, 105], ticksuffix="%")
+    fig.update_xaxes(tickfont=dict(size=14, color=INK), gridcolor="rgba(0,0,0,0)")
+    subheading("Stage 2 specialists, when routed to the correct group")
+    show(fig)
+    html(f'<div class="vd-caption">{hier["comparison_text"]}</div>')
+
+
+def render_rul(rul):
+    heading("Severity and remaining useful life", "A documented Damage Severity Index per scenario, turned into a remaining-life distribution by a degradation model.")
+    if not rul:
+        return missing("rul")
+    html(f'<div class="vd-warn"><b>Read this first.</b> {rul["note"]} The remaining useful life is a model-based prognostic estimate derived from the severity ordering.</div>')
+    s = rul["summary"]
+    html(
+        '<div class="vd-grid vd-4">'
+        + stat(f"{s['test_spearman_rho'][0]:.2f}", "Spearman ρ, test", "Predicted vs defined DSI", highlight=True)
+        + stat(f"{s['test_kendall_tau'][0]:.2f}", "Kendall τ, test", "Rank agreement")
+        + stat(f"{s['test_dsi_mae'][0]:.2f}", "Mean DSI error", "On a 0–1 scale")
+        + stat(f"{100 * s['test_tier_accuracy'][0]:.0f}%", "Severity tier correct", f"{100 * s['test_tier_within_one'][0]:.0f}% within one tier")
+        + "</div>"
+    )
+    tax = taxonomy()
+    tier_colors = ["#2f7a5c", "#6a9a3a", "#b08a16", "#c26a2c", "#b5362f"]
+    pc = rul["per_seed"]["42"]["test"]["per_class"]
+    order = sorted(range(17), key=lambda c: tax["dsi"][c])
+    fig = go.Figure()
+    fig.add_bar(x=[SHORT_NAMES[c] for c in order], y=[tax["dsi"][c] for c in order], name="Defined DSI", marker=dict(color=[tier_colors[next(i for i, t in enumerate(tax["tiers"]) if t["lower"] <= tax["dsi"][c] < t["upper"])] for c in order], cornerradius=3, opacity=0.85))
+    fig.add_scatter(x=[SHORT_NAMES[c] for c in order], y=[pc[str(c)]["mean_pred_dsi"] for c in order], error_y=dict(type="data", array=[pc[str(c)]["sd_pred_dsi"] for c in order], color=FAINT, thickness=1.2, width=4), mode="markers", name="Mean predicted DSI, test", marker=dict(color=INK, size=9))
+    base_layout(fig, 460)
+    fig.update_yaxes(range=[0, 1.08], title=dict(text="Damage Severity Index", font=dict(color=MUTED, size=12)))
+    fig.update_xaxes(tickangle=-40, tickfont=dict(size=12), gridcolor="rgba(0,0,0,0)")
+    subheading("Defined severity vs what the ensemble predicts, test recordings, seed 42")
+    show(fig)
+    ex = rul["test_rul_by_true_class_seed42"]
+    fig2 = go.Figure()
+    fig2.add_scatter(
+        x=[SHORT_NAMES[c] for c in order],
+        y=[ex[str(c)]["median_rul_years"] for c in order],
+        error_y=dict(type="data", symmetric=False, array=[ex[str(c)]["median_upper"] - ex[str(c)]["median_rul_years"] for c in order], arrayminus=[ex[str(c)]["median_rul_years"] - ex[str(c)]["median_lower"] for c in order], color=FAINT, thickness=1.2, width=4),
+        mode="markers",
+        marker=dict(color=ACCENT, size=10),
+        name="Median RUL with typical 90% interval",
+    )
+    base_layout(fig2, 420)
+    fig2.update_yaxes(rangemode="tozero", title=dict(text="Model-based RUL (years)", font=dict(color=MUTED, size=12)))
+    fig2.update_xaxes(tickangle=-40, tickfont=dict(size=12), gridcolor="rgba(0,0,0,0)")
+    subheading("Model-based remaining useful life by true scenario, test recordings")
+    show(fig2)
+    model = rul["rul_model"]
+    html(f'<div class="vd-caption">DSI(t) = (t / L)<sup>β</sup>, L ~ Normal({model["design_life_mean"]:.0f}, {model["design_life_sd"]:.0f}) years, β ~ Uniform({model["beta_low"]}, {model["beta_high"]}), {model["n_samples"]:,} Monte Carlo draws, {100 * model["interval"]:.0f}% intervals. Full method in docs/rul_method.md.</div>')
+    subheading("Maintenance action per severity tier")
+    html('<table class="vd-table"><thead><tr><th>Tier</th><th>DSI range</th><th style="text-align:left">Action</th><th>Urgency</th></tr></thead><tbody>' + "".join(f'<tr><td>{t["name"]}</td><td>{t["lower"]:.2f}–{min(t["upper"], 1):.2f}</td><td style="text-align:left">{t["action"]}</td><td>{t["urgency"]}</td></tr>' for t in tax["tiers"]) + "</tbody></table>")
 
 
 def render_decisions():
     heading("Engineering decisions", "Choices that make the results trustworthy.")
     cards = [
-        ("01", "Data-driven sensor choice", "Sensors 0–21 move between setups; 22–26 stay fixed. The model uses fixed sensor #22.", "Fixed location"),
+        ("01", "Data-driven sensor choice", "Sensors 0–21 move between setups; 22–26 stay fixed. The models use only the fixed reference sensors.", "Fixed location"),
         ("02", "A mistake caught and fixed", "The first metric picked a moving sensor (#1). A similarity test exposed it before final training.", "Self-corrected"),
         ("03", "Split by setup, not at random", "Train on setups 1–6, tune on setup 7, test on setups 8–9.", "6 / 1 / 2 setups"),
-        ("04", "Stricter than a random split", "Random splits leak slices of the same recording into the test set. This one tests only unseen recordings.", "No leakage"),
+        ("04", "Test setups untouched", "Screening runs never computed test metrics. Every hyperparameter, checkpoint and ensemble choice used setups 1–7 only.", "No test tuning"),
+        ("05", "Stacking without leakage", "The meta-learner learns from out-of-fold predictions on the training setups, never from validation or test.", "Out-of-fold"),
+        ("06", "Honest prognosis", "Z24 has no lifespan labels, so RUL is labelled model-based and only the severity ordering is validated.", "No overclaiming"),
     ]
-    html(
-        '<div class="vd-grid vd-2">'
-        + "".join(f'<div class="vd-card"><div class="num">{n}</div><div class="t">{t}</div><div class="d">{d}</div><span class="vd-pill">{p}</span></div>' for n, t, d, p in cards)
-        + "</div>"
-    )
+    html('<div class="vd-grid vd-2">' + "".join(f'<div class="vd-card"><div class="num">{n}</div><div class="t">{t}</div><div class="d">{d}</div><span class="vd-pill">{p}</span></div>' for n, t, d, p in cards) + "</div>")
 
 
-def render_roadmap():
-    heading("Roadmap", "What has been delivered and what comes next.")
-    phases = [
-        ("done", "Completed", "Data and core models", "Pipeline, WaveNet, MiniRocket, InceptionTime"),
-        ("next", "Up next", "Ensemble and hierarchical classification", "Stack the models; classify damage family, then stage"),
-        ("up", "Upcoming", "Lifespan estimation", "Remaining useful life (RUL)"),
-        ("up", "Upcoming", "Web application", "Interactive diagnosis tool"),
-        ("up", "Upcoming", "Integration and testing", "End-to-end system validation"),
+def render_complete(final, ens, hier, rul):
+    h = headline(final, ens, hier, rul)
+    heading("Project complete", "Every planned phase has been delivered.")
+    done = [
+        ("Data and core models", "Verified Z24 pipeline; WaveNet, MiniRocket and InceptionTime"),
+        ("Model improvements", "Multi-sensor input, augmentation and regularisation experiments, three seeds"),
+        ("Ensemble", f"{METHOD_NAMES.get(h['primary'], '')} (chosen on validation): {h['primary_test'][0]:.1f}% per test recording" if h["primary_test"] else "Average and stacking ensembles"),
+        ("Hierarchical classifier", f"Damage group right for {h['stage1'][0]:.1f}% of test recordings" if h["stage1"] else "Group, then scenario"),
+        ("Severity and RUL", f"Severity ordering ρ = {h['rho'][0]:.2f}; model-based RUL with 90% intervals" if h["rho"] else "Model-based RUL"),
+        ("Web application", "FastAPI + React app with uploads, built-in test recordings and full diagnosis"),
     ]
-    items = []
-    for cls, status, title, desc in phases:
-        here = '<div class="vd-here">We are here</div>' if cls == "next" else ""
-        items.append(f'<div class="vd-ph {cls}">{here}<div class="dot"></div><div class="s">{status}</div><div class="t">{title}</div><div class="d">{desc}</div></div>')
-    html('<div class="vd-road">' + "".join(items) + "</div>")
+    html('<div class="vd-done">' + "".join(f'<div class="vd-done-item"><div class="s">Done</div><div class="t">{t}</div><div class="d">{d}</div></div>' for t, d in done) + "</div>")
+    html(f'<div class="vd-actions" style="margin-top:2rem">{link_button(WEB_APP_URL, "Open the web app")}{link_button(API_DOCS_URL, "API documentation")}</div>')
+    subheading("Future work")
+    future = [
+        ("<b>Temperature compensation.</b> Reference 1 is still confused with late tendon damage; regressing out environmental effects using the Z24 long-term monitoring data is the clearest next gain."),
+        ("<b>More structures.</b> All results come from one bridge. Transfer to other monitored bridges would test whether the models learn damage or Z24 specifics."),
+        ("<b>Real lifespan data.</b> RUL needs run-to-failure or long-term inspection records to be calibrated; the current estimate is a documented assumption."),
+        ("<b>Stage separation.</b> Neighbouring stages such as 2 vs 4 ruptured tendons remain hard with a few fixed sensors; modal features or more sensors may help."),
+    ]
+    html(f'<div class="vd-list" style="--c:{ACCENT}"><ul>' + "".join(f"<li>{x}</li>" for x in future) + "</ul></div>")
 
 
 def render_team(members):
@@ -398,29 +557,35 @@ def render_team(members):
 
 def main():
     html(CSS)
-    models = model_summary()
+    final, ens, hier, rul = final_models(), ensemble(), hierarchical(), rul_results()
     names = scenario_names()
     chance = chance_level()
     members = json.loads(TEAM_FILE.read_text(encoding="utf-8")) if TEAM_FILE.exists() else []
-    html('<div class="vd-brand"><b>VibraDiagnose</b> &nbsp;·&nbsp; Z24 Bridge structural health monitoring</div>')
-    labels = ["Overview", "Dataset", "Pipeline", "Results", "Decisions", "Roadmap"]
+    html(f'<div class="vd-brand"><b>VibraDiagnose</b> &nbsp;·&nbsp; Z24 Bridge structural health monitoring &nbsp;·&nbsp; <a href="{WEB_APP_URL}" target="_blank" rel="noreferrer">Web app &#8599;</a></div>')
+    labels = ["Overview", "Dataset", "Pipeline", "Base models", "Ensemble", "Hierarchical", "Severity & RUL", "Decisions", "Project complete"]
     if members:
-        labels.append("👥 Team")
+        labels.append("Team")
     tabs = st.tabs(labels)
     with tabs[0]:
-        render_overview(models, chance)
+        render_overview(final, ens, hier, rul, chance)
     with tabs[1]:
         render_dataset(names)
     with tabs[2]:
-        render_pipeline(models)
+        render_pipeline(final)
     with tabs[3]:
-        render_results(models, chance)
+        render_results(final, chance)
     with tabs[4]:
-        render_decisions()
+        render_ensemble(final, ens, chance)
     with tabs[5]:
-        render_roadmap()
+        render_hierarchical(hier, ens)
+    with tabs[6]:
+        render_rul(rul)
+    with tabs[7]:
+        render_decisions()
+    with tabs[8]:
+        render_complete(final, ens, hier, rul)
     if members:
-        with tabs[6]:
+        with tabs[9]:
             render_team(members)
 
 

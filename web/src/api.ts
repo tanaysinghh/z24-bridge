@@ -105,14 +105,28 @@ async function handle<T>(res: Response): Promise<T> {
   throw new ApiError(message, code)
 }
 
+const WAKE_STATUSES = new Set([502, 503, 504])
+const WAKE_ATTEMPTS = 8
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let res: Response
-  try {
-    res = await fetch(`${API_URL}${path}`, init)
-  } catch {
-    throw new ApiError('Could not reach the VibraDiagnose API. Check your connection and try again.', 'network')
+  const idempotent = !init?.method || init.method === 'GET'
+  const attempts = idempotent ? WAKE_ATTEMPTS : 1
+  for (let attempt = 1; ; attempt++) {
+    let res: Response | null = null
+    try {
+      res = await fetch(`${API_URL}${path}`, init)
+    } catch {
+      res = null
+    }
+    const retry = (res === null || WAKE_STATUSES.has(res.status)) && attempt < attempts
+    if (retry) {
+      await wait(Math.min(2000 * attempt, 10000))
+      continue
+    }
+    if (res === null) throw new ApiError('Could not reach the VibraDiagnose API. Check your connection and try again.', 'network')
+    return handle<T>(res)
   }
-  return handle<T>(res)
 }
 
 export const api = {
