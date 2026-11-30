@@ -7,6 +7,8 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import widgets
+
 from data import (
     API_DOCS_URL,
     ARCH_NAMES,
@@ -31,40 +33,67 @@ from data import (
 
 st.set_page_config(page_title="VibraDiagnose", page_icon="🌉", layout="wide", initial_sidebar_state="collapsed")
 
-INK = "#1f2933"
-INK_2 = "#3e4c59"
-MUTED = "#6b7683"
-FAINT = "#8b97a5"
-LINE = "#e3e8ee"
-SURFACE = "#ffffff"
-SURFACE_2 = "#f4f6f8"
-ACCENT = "#2f6f9f"
-ACCENT_LIGHT = "#6aa6dc"
-WARN = "#c25b3c"
-GOOD = "#3f8f6f"
+T = widgets.tokens()
+INK = T["color-ink"]
+INK_2 = T["color-ink-2"]
+MUTED = T["color-muted"]
+FAINT = T["color-faint"]
+LINE = T["color-line"]
+LINE_2 = T["color-line-2"]
+SURFACE = T["color-surface"]
+SURFACE_2 = T["color-surface-2"]
+ACCENT = T["color-accent"]
+ACCENT_SOFT = T["color-accent-soft"]
+ACCENT_LINE = T["color-accent-line"]
+ACCENT_LIGHT = "#93b4f5"
+WARN = T["color-warn"]
+GOOD = T["color-good"]
+TIER_COLORS = [T[f"color-tier-{i}"] for i in range(5)]
+FONT_SANS = T["font-sans"]
+FONT_MONO = T["font-mono"]
 SPLIT_COLORS = {"train": ACCENT, "val": ACCENT_LIGHT, "test": WARN}
 METRIC_COLORS = {"test_segment": ACCENT, "test_window": ACCENT_LIGHT}
-HEAT_SCALE = [[0.0, "#f4f6f8"], [0.25, "#cfe0ee"], [0.5, "#8db6d8"], [0.75, "#4a86b8"], [1.0, "#1d4f78"]]
+HEAT_SCALE = [[0.0, SURFACE_2], [0.25, "#d6e2fd"], [0.5, "#9db8f6"], [0.75, "#4f7be6"], [1.0, T["color-accent-strong"]]]
 
 TEAM_FILE = Path(__file__).resolve().parent / "team.json"
 
 CSS = f"""
 <style>
-.stApp {{ background: {SURFACE}; color: {INK}; }}
+@import url('{widgets.FONTS}');
+.stApp {{ background: {SURFACE}; color: {INK}; font-family: {FONT_SANS}; }}
+.stApp p, .stApp li, .stApp td, .stApp th, .stApp label, .stApp button {{ font-family: {FONT_SANS}; }}
+.stApp code {{ font-family: {FONT_MONO}; }}
+.stTabs [data-baseweb="tab-panel"], .stTabs [role="tabpanel"] {{ animation: vd-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }}
+.stTabs [role="tablist"] {{ gap: 0.3rem 1.25rem; border-bottom: 1px solid {LINE}; flex-wrap: wrap; }}
+.stTabs [data-testid="stTab"] {{ color: {MUTED}; padding: 0.6rem 0; transition: color 160ms ease; }}
+.stTabs [data-testid="stTab"] p {{ font-size: 0.98rem; font-weight: 600; color: inherit; }}
+.stTabs [data-testid="stTab"]:hover, .stTabs [data-testid="stTab"][data-selected="true"] {{ color: {INK}; }}
+.stTabs [data-testid="stTab"]:focus-visible {{ outline: 2px solid {ACCENT}; outline-offset: 4px; border-radius: 4px; }}
+.stTabs .react-aria-SelectionIndicator {{ background: {ACCENT} !important; height: 2px; }}
+@media (max-width: 640px) {{ .stTabs [role="tablist"] {{ flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); padding-right: 2rem; }} .stTabs [role="tablist"]::-webkit-scrollbar {{ display: none; }} .stTabs [data-testid="stTab"] {{ flex: 0 0 auto; }} }}
+@keyframes vd-enter {{ from {{ opacity: 0; transform: translateY(8px); }} }}
+.stPlotlyChart .barlayer .point path {{ transform-box: fill-box; transform-origin: center bottom; animation: vd-grow-y 760ms cubic-bezier(0.22, 1, 0.36, 1) both; }}
+[class*="st-key-vd-h"] .barlayer .point path {{ transform-origin: left center; animation-name: vd-grow-x; }}
+.stPlotlyChart .scatterlayer .point {{ animation: vd-fade 600ms 260ms ease-out both; }}
+.stPlotlyChart .heatmaplayer {{ animation: vd-fade 700ms ease-out both; }}
+@keyframes vd-grow-y {{ from {{ transform: scaleY(0); }} }}
+@keyframes vd-grow-x {{ from {{ transform: scaleX(0); }} }}
+@keyframes vd-fade {{ from {{ opacity: 0; }} }}
+@media (prefers-reduced-motion: reduce) {{ .stApp *, .stApp *::before, .stApp *::after {{ animation: none !important; transition: none !important; }} }}
 .block-container {{ padding-top: 2.2rem; padding-bottom: 5rem; max-width: 1180px; }}
 header[data-testid="stHeader"] {{ background: transparent; }}
 #MainMenu, footer {{ visibility: hidden; }}
 .stTabs [data-baseweb="tab-list"] {{ gap: 1.6rem; border-bottom: 1px solid {LINE}; flex-wrap: wrap; }}
-.stTabs [data-baseweb="tab"] {{ font-size: 0.98rem; font-weight: 600; padding: 0.6rem 0; margin-right: 1.5rem; color: {MUTED}; background: transparent; }}
+.stTabs [data-baseweb="tab"] {{ font-size: 0.98rem; font-weight: 600; padding: 0.6rem 0; margin-right: 1.5rem; color: {MUTED}; background: transparent; transition: color 160ms ease; }}
 .stTabs [data-baseweb="tab"]:hover {{ color: {INK}; }}
 .stTabs [aria-selected="true"] {{ color: {INK}; }}
 .stTabs [data-baseweb="tab-highlight"] {{ background-color: {ACCENT}; height: 2px; }}
 .stTabs [data-baseweb="tab-border"] {{ display: none; }}
-.vd-brand {{ font-size: 0.85rem; font-weight: 600; color: {MUTED}; letter-spacing: 0.02em; margin-bottom: 0.6rem; }}
+.vd-brand {{ font-family: {FONT_MONO}; font-size: 0.8rem; font-weight: 500; color: {MUTED}; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.6rem; }}
 .vd-brand b {{ color: {INK}; }}
 .vd-hero {{ font-size: clamp(2.8rem, 6vw, 4.4rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; color: {INK}; margin: 2.2rem 0 0.9rem; }}
 .vd-lede {{ font-size: clamp(1.1rem, 1.8vw, 1.35rem); color: {INK_2}; max-width: 46rem; line-height: 1.5; margin: 0 0 2.8rem; }}
-.vd-h2 {{ font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -0.025em; color: {INK}; margin: 2.2rem 0 0.5rem; line-height: 1.1; }}
+.vd-h2 {{ font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 600; letter-spacing: -0.02em; color: {INK}; margin: 2.2rem 0 0.5rem; line-height: 1.1; }}
 .vd-h3 {{ font-size: 1.15rem; font-weight: 700; color: {INK}; margin: 3rem 0 1rem; padding-top: 1.2rem; border-top: 1px solid {LINE}; }}
 .vd-sub {{ font-size: 1.08rem; color: {MUTED}; margin: 0 0 2.2rem; max-width: 46rem; line-height: 1.5; }}
 .vd-caption {{ font-size: 0.88rem; color: {MUTED}; margin-top: 0.6rem; line-height: 1.5; }}
@@ -73,9 +102,10 @@ header[data-testid="stHeader"] {{ background: transparent; }}
 .vd-3 {{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }}
 .vd-2 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
 @media (max-width: 900px) {{ .vd-4 {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} .vd-3, .vd-2 {{ grid-template-columns: 1fr; }} }}
-.vd-stat {{ border: 1px solid {LINE}; border-radius: 8px; padding: 1.3rem 1.4rem 1.2rem; background: {SURFACE}; }}
+.vd-stat {{ border: 1px solid {LINE}; border-radius: 14px; padding: 1.3rem 1.4rem 1.2rem; background: {SURFACE}; box-shadow: 0 1px 2px rgb(15 23 42 / 0.04); transition: box-shadow 240ms ease, transform 240ms ease; }}
+.vd-stat:hover {{ box-shadow: 0 8px 24px -12px rgb(15 23 42 / 0.18); transform: translateY(-2px); }}
 .vd-stat .k {{ font-size: 0.86rem; color: {MUTED}; font-weight: 500; }}
-.vd-stat .v {{ font-size: clamp(2.3rem, 4vw, 3.1rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; color: {INK}; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }}
+.vd-stat .v {{ font-family: {FONT_MONO}; font-size: clamp(2.1rem, 3.6vw, 2.8rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; color: {INK}; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }}
 .vd-stat .v.sm {{ font-size: clamp(1.8rem, 2.8vw, 2.3rem); }}
 .vd-stat .n {{ font-size: 0.84rem; color: {FAINT}; margin-top: 0.45rem; }}
 .vd-stat.hl .v {{ color: {ACCENT}; }}
@@ -89,18 +119,18 @@ header[data-testid="stHeader"] {{ background: transparent; }}
 .vd-step .num {{ font-size: 0.85rem; font-weight: 700; color: {ACCENT}; font-variant-numeric: tabular-nums; }}
 .vd-step .t {{ font-size: 1.4rem; font-weight: 700; color: {INK}; margin-top: 0.35rem; letter-spacing: -0.01em; }}
 .vd-step .d {{ font-size: 0.98rem; color: {MUTED}; margin-top: 0.4rem; line-height: 1.5; }}
-.vd-kv {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid {LINE}; border-radius: 8px; overflow: hidden; }}
+.vd-kv {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid {LINE}; border-radius: 14px; overflow: hidden; }}
 @media (max-width: 900px) {{ .vd-kv {{ grid-template-columns: 1fr 1fr; }} }}
 .vd-kv > div {{ padding: 1.1rem 1.2rem; border-right: 1px solid {LINE}; }}
 .vd-kv > div:last-child {{ border-right: none; }}
 .vd-kv .k {{ font-size: 0.84rem; color: {MUTED}; font-weight: 500; }}
 .vd-kv .v {{ font-size: 1.12rem; color: {INK}; font-weight: 700; margin-top: 0.35rem; line-height: 1.35; }}
-.vd-best {{ display: grid; grid-template-columns: 1.1fr 1.4fr 1fr 1fr; gap: 1.5rem; align-items: end; border: 1px solid {LINE}; border-left: 3px solid {ACCENT}; border-radius: 8px; padding: 1.7rem 1.9rem; margin-bottom: 2.4rem; }}
+.vd-best {{ display: grid; grid-template-columns: 1.1fr 1.4fr 1fr 1fr; gap: 1.5rem; align-items: end; border: 1px solid {LINE}; border-left: 3px solid {ACCENT}; border-radius: 14px; padding: 1.7rem 1.9rem; margin-bottom: 2.4rem; }}
 @media (max-width: 900px) {{ .vd-best {{ grid-template-columns: 1fr 1fr; }} }}
 .vd-best .k {{ font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {MUTED}; }}
 .vd-best .name {{ font-size: 1.9rem; font-weight: 700; color: {INK}; margin-top: 0.3rem; letter-spacing: -0.02em; }}
-.vd-best .big {{ font-size: clamp(3rem, 6vw, 4.4rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: {ACCENT}; font-variant-numeric: tabular-nums; }}
-.vd-best .mid {{ font-size: clamp(2rem, 3.6vw, 2.6rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: {INK}; font-variant-numeric: tabular-nums; }}
+.vd-best .big {{ font-family: {FONT_MONO}; font-size: clamp(3rem, 6vw, 4.4rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1; color: {ACCENT}; font-variant-numeric: tabular-nums; }}
+.vd-best .mid {{ font-family: {FONT_MONO}; font-size: clamp(2rem, 3.6vw, 2.6rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1; color: {INK}; font-variant-numeric: tabular-nums; }}
 .vd-best .l {{ font-size: 0.9rem; color: {MUTED}; margin-top: 0.5rem; }}
 table.vd-table {{ width: 100%; border-collapse: collapse; font-size: 1.05rem; margin: 0.2rem 0 0.4rem; }}
 table.vd-table th, table.vd-table td {{ border: none !important; border-bottom: 1px solid {LINE} !important; padding: 0.95rem 0.9rem; text-align: right; font-variant-numeric: tabular-nums; }}
@@ -108,25 +138,29 @@ table.vd-table th {{ font-size: 0.82rem; font-weight: 600; color: {MUTED}; backg
 table.vd-table th:first-child, table.vd-table td:first-child {{ text-align: left; padding-left: 0; }}
 table.vd-table td {{ color: {INK_2}; }}
 table.vd-table tr.top td {{ color: {INK}; font-weight: 700; }}
+table.vd-table tbody tr {{ transition: background-color 150ms ease; }}
+table.vd-table tbody tr:hover {{ background: {SURFACE_2}; }}
 table.vd-table .pm {{ color: {FAINT}; font-size: 0.82rem; font-weight: 400; margin-left: 0.25rem; }}
-table.vd-table .tag {{ font-size: 0.72rem; font-weight: 600; color: {ACCENT}; border: 1px solid #c9dbea; border-radius: 4px; padding: 0.1rem 0.4rem; margin-left: 0.6rem; vertical-align: middle; letter-spacing: 0.02em; }}
+table.vd-table .tag {{ font-size: 0.72rem; font-weight: 600; color: {ACCENT}; border: 1px solid {ACCENT_LINE}; background: {ACCENT_SOFT}; border-radius: 4px; padding: 0.1rem 0.4rem; margin-left: 0.6rem; vertical-align: middle; letter-spacing: 0.02em; }}
 .vd-list {{ border-top: 2px solid var(--c); padding-top: 1.1rem; }}
 .vd-list .t {{ font-size: 1.15rem; font-weight: 700; color: {INK}; margin-bottom: 0.7rem; }}
 .vd-list ul {{ margin: 0; padding-left: 1.1rem; }}
 .vd-list li {{ font-size: 1rem; color: {MUTED}; margin: 0.5rem 0; line-height: 1.5; }}
 .vd-list li b {{ color: {INK}; font-weight: 600; }}
-.vd-card {{ border: 1px solid {LINE}; border-radius: 8px; padding: 1.5rem 1.6rem; background: {SURFACE}; height: 100%; }}
+.vd-card {{ border: 1px solid {LINE}; border-radius: 14px; padding: 1.5rem 1.6rem; background: {SURFACE}; height: 100%; }}
 .vd-card .num {{ font-size: 0.85rem; font-weight: 700; color: {ACCENT}; font-variant-numeric: tabular-nums; }}
 .vd-card .t {{ font-size: 1.3rem; font-weight: 700; color: {INK}; margin-top: 0.5rem; letter-spacing: -0.01em; }}
 .vd-card .d {{ font-size: 1rem; color: {MUTED}; margin-top: 0.5rem; line-height: 1.55; }}
 .vd-pill {{ display: inline-block; font-size: 0.8rem; font-weight: 600; color: {INK_2}; background: {SURFACE_2}; border: 1px solid {LINE}; border-radius: 999px; padding: 0.22rem 0.7rem; margin: 0.9rem 0.35rem 0 0; }}
 .vd-brand a {{ color: {ACCENT}; text-decoration: none; }}
 .vd-actions {{ display: flex; flex-wrap: wrap; gap: 0.8rem; margin: -1.4rem 0 2.6rem; }}
-.vd-btn {{ display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border-radius: 6px; border: 1px solid {ACCENT}; color: {ACCENT} !important; font-weight: 600; text-decoration: none !important; }}
+.vd-btn {{ display: inline-flex; align-items: center; min-height: 46px; padding: 0 1.2rem; border-radius: 6px; border: 1px solid {ACCENT}; color: {ACCENT} !important; font-weight: 600; text-decoration: none !important; transition: background-color 160ms ease, box-shadow 240ms ease, transform 160ms ease; }}
+.vd-btn:hover {{ box-shadow: 0 8px 20px -8px rgb(29 78 216 / 0.45); }}
+.vd-btn:active {{ transform: scale(0.97); }}
 .vd-btn:first-child {{ background: {ACCENT}; color: #ffffff !important; }}
 .vd-steps.vd-steps-6 {{ grid-template-columns: repeat(6, minmax(0, 1fr)); }}
 @media (max-width: 1000px) {{ .vd-steps.vd-steps-6 {{ grid-template-columns: 1fr 1fr; row-gap: 1.6rem; }} }}
-.vd-warn {{ border: 1px solid #efd3c8; background: #fbefea; border-radius: 8px; padding: 1rem 1.2rem; color: {INK_2}; margin-bottom: 1.6rem; line-height: 1.55; }}
+.vd-warn {{ border: 1px solid {T['color-warn-line']}; background: {T['color-warn-soft']}; border-radius: 14px; padding: 1rem 1.2rem; color: {INK_2}; margin-bottom: 1.6rem; line-height: 1.55; }}
 .vd-done {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem 2rem; }}
 @media (max-width: 900px) {{ .vd-done {{ grid-template-columns: 1fr; }} }}
 .vd-done-item {{ border-top: 2px solid {ACCENT}; padding-top: 1rem; }}
@@ -134,8 +168,8 @@ table.vd-table .tag {{ font-size: 0.72rem; font-weight: 600; color: {ACCENT}; bo
 .vd-done-item .t {{ font-size: 1.2rem; font-weight: 700; color: {INK}; margin-top: 0.4rem; }}
 .vd-done-item .d {{ font-size: 0.98rem; color: {MUTED}; margin-top: 0.35rem; line-height: 1.5; }}
 .vd-team {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }}
-.vd-member {{ border: 1px solid {LINE}; border-radius: 8px; padding: 1.5rem 1.5rem 1.3rem; background: {SURFACE}; }}
-.vd-avatar {{ width: 52px; height: 52px; border-radius: 50%; background: #eaf1f7; color: {ACCENT}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }}
+.vd-member {{ border: 1px solid {LINE}; border-radius: 14px; padding: 1.5rem 1.5rem 1.3rem; background: {SURFACE}; }}
+.vd-avatar {{ width: 52px; height: 52px; border-radius: 50%; background: {ACCENT_SOFT}; color: {ACCENT}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }}
 .vd-member .name {{ font-size: 1.25rem; font-weight: 700; color: {INK}; margin-top: 1rem; letter-spacing: -0.01em; }}
 .vd-member .role {{ font-size: 0.86rem; color: {MUTED}; margin-top: 0.2rem; }}
 .vd-member .tags {{ margin-top: 0.3rem; }}
@@ -171,7 +205,8 @@ def base_layout(fig, height, **kwargs):
         height=height,
         paper_bgcolor=SURFACE,
         plot_bgcolor=SURFACE,
-        font=dict(family="'Source Sans', 'Source Sans Pro', sans-serif", color=INK_2, size=14),
+        font=dict(family=FONT_SANS, color=INK_2, size=14),
+        transition=dict(duration=500, easing="cubic-in-out"),
         margin=dict(l=8, r=16, t=36, b=8),
         hoverlabel=dict(bgcolor=SURFACE, bordercolor=LINE, font=dict(color=INK, size=13)),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(size=13, color=INK_2)),
@@ -182,8 +217,8 @@ def base_layout(fig, height, **kwargs):
     return fig
 
 
-def show(fig):
-    st.plotly_chart(fig, config={"displayModeBar": False}, width="stretch")
+def show(fig, key=None):
+    st.plotly_chart(fig, config={"displayModeBar": False}, width="stretch", key=key)
 
 
 def initials(name):
@@ -228,7 +263,7 @@ def headline(final, ens, hier, rul):
     }
 
 
-def render_overview(final, ens, hier, rul, chance, v2=None):
+def render_overview(final, ens, hier, rul, chance, v2=None, n_scenarios=17):
     h = headline(final, ens, hier, rul)
     if v2:
         t, hv = v2["v2"]["flat"]["test_refit"], v2["v2"]["hierarchy"]["test_refit"]
@@ -237,15 +272,19 @@ def render_overview(final, ens, hier, rul, chance, v2=None):
         h["primary_test"] = [100 * t["segment_acc"], 0.0]
         h["primary_label"] = "Seed-averaged validation-weighted ensemble"
         h["rho"] = [v2["v2"]["rul"]["test_refit"]["spearman_rho"], 0.0]
-    html('<div class="vd-hero">VibraDiagnose</div>')
-    html('<div class="vd-lede">Identifying structural damage on the Z24 Bridge from its fixed reference accelerometers, then estimating damage severity, a model-based remaining useful life and the maintenance action.</div>')
-    html(f'<div class="vd-actions">{link_button(WEB_APP_URL, "Open the web app")}{link_button(REPO_URL, "Source code")}</div>')
-    cards = [stat("17", "Damage scenarios", "Progressive damage tests"), stat("1,530", "Bridge recordings", "60 s each, real data")]
+    recordings = int(sum(v.sum() for v in split_counts().values()))
+    stats = [
+        {"value": n_scenarios, "label": "Damage scenarios", "note": "Progressive damage tests"},
+        {"value": recordings, "label": "Bridge recordings", "note": "60 s each, real data"},
+    ]
     if h["best"]:
-        cards.append(stat(f"{h['best']['test_segment_acc'][0]:.1f}%", f"Best 17-class accuracy · {h['best']['name']}", f"{h['best']['test_segment_acc'][0] / chance:.1f}× chance on unseen setups", highlight=True))
+        stats.append({"value": h["best"]["test_segment_acc"][0], "digits": 1, "suffix": "%", "label": "Best 17-class accuracy", "note": f"{h['best']['name']}, {h['best']['test_segment_acc'][0] / chance:.1f}× chance on unseen setups", "highlight": True})
     if h["stage1"]:
-        cards.append(stat(f"{h['stage1'][0]:.1f}%", "Damage group identified", "Hierarchical Stage 1, 5 groups"))
-    html('<div class="vd-grid vd-4">' + "".join(cards) + "</div>")
+        stats.append({"value": h["stage1"][0], "digits": 1, "suffix": "%", "label": "Damage group identified", "note": "Hierarchical Stage 1, 5 groups"})
+    widgets.hero(stats, WEB_APP_URL, REPO_URL)
+    subheading("Explore the damage scenarios")
+    html(f'<div class="vd-sub" style="margin-bottom:1.2rem">Drag the severity index or step through all {n_scenarios} Z24 scenarios. Scenario names and severity values are read from docs/dataset.md and docs/rul_method.md. Hover or tab to a pier, span or the tendons for what damage means there.</div>')
+    widgets.explorer(WEB_APP_URL)
     subheading("At a glance")
     cols = [
         ("Models", "WaveNet, InceptionTime, MiniRocket", "Improved with multi-sensor input and tuned on validation only, three seeds each."),
@@ -281,7 +320,7 @@ def render_dataset(names):
     fig.update_yaxes(autorange="reversed", tickfont=dict(size=13, color=INK), gridcolor="rgba(0,0,0,0)", linecolor="rgba(0,0,0,0)")
     fig.update_xaxes(title=dict(text="Recordings per scenario", font=dict(color=MUTED, size=12)), range=[0, 92], dtick=10)
     subheading("Recordings per damage scenario")
-    show(fig)
+    show(fig, key="vd-h-dataset")
     html('<div class="vd-caption">Balanced by design: 90 recordings per scenario, split by sensor setup into 60 train, 10 validation and 20 test.</div>')
     tax = taxonomy()
     subheading("Damage groups used by the hierarchical classifier")
@@ -532,7 +571,7 @@ def render_rul(rul):
         + "</div>"
     )
     tax = taxonomy()
-    tier_colors = ["#2f7a5c", "#6a9a3a", "#b08a16", "#c26a2c", "#b5362f"]
+    tier_colors = TIER_COLORS
     pc = rul["per_seed"]["42"]["test"]["per_class"]
     order = sorted(range(17), key=lambda c: tax["dsi"][c])
     fig = go.Figure()
@@ -625,7 +664,7 @@ def main():
         labels.append("Team")
     tabs = st.tabs(labels)
     with tabs[0]:
-        render_overview(final, ens, hier, rul, chance, v2)
+        render_overview(final, ens, hier, rul, chance, v2, len(names))
     with tabs[1]:
         render_dataset(names)
     with tabs[2]:
