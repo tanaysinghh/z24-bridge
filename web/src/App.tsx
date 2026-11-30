@@ -15,12 +15,6 @@ const TIERS: Tier[] = [
   { index: 4, name: 'Critical', lower: 0.8, upper: 1.0001, action: '', urgency: '' },
 ]
 
-const ENSEMBLE_TEXT: Record<string, string> = {
-  simple_average: 'a simple average of their calibrated probabilities',
-  val_weighted_average: 'a validation-weighted average of their calibrated probabilities',
-  stacking: 'a logistic-regression stacking ensemble fitted on out-of-fold predictions from the training setups',
-}
-
 type Last = { kind: 'sample'; id: string } | { kind: 'file'; file: File; fs?: number }
 
 export default function App() {
@@ -138,7 +132,7 @@ export default function App() {
           <div className="grid gap-8 md:grid-cols-3">
             {[
               ['Signal', 'One fixed reference accelerometer (Z24 channel 22) or the five reference sensors 22 to 26, band-passed 0.5 to 30 Hz and cut into 20 s windows with 50% overlap, each z-scored.'],
-              ['Models', `WaveNet, InceptionTime and MiniRocket, combined by ${ENSEMBLE_TEXT[metrics?.ensemble?.primary ?? ''] ?? 'an ensemble chosen on the validation setup'}. Simple averaging, validation-weighted averaging and logistic-regression stacking were compared and the deployed method was chosen on the validation setup only. A separate hierarchical classifier predicts the damage group, then the scenario.`],
+              ['Models', 'WaveNet (channels 22-26), InceptionTime (channel 22) and MiniRocket (channels 22-26), each averaged over three training seeds and combined by a validation-weighted average. Spectral (Welch log-PSD) models were tested and not selected on validation. A separate hierarchical classifier predicts the damage group, then the scenario. A channel-22-only upload runs a reduced single-sensor mode.'],
               ['Severity and RUL', 'Each scenario has a defined damage severity index from 0 to 1. Class probabilities become a DSI distribution, and a power-law degradation model turns it into a remaining-useful-life distribution by Monte Carlo.'],
             ].map(([t, d]) => (
               <div key={t} className="border-t border-line pt-4">

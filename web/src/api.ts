@@ -19,7 +19,13 @@ export type ModelVote = {
 
 export type Tier = { index: number; name: string; lower: number; upper: number; action: string; urgency: string }
 
+export type Hierarchy = {
+  group: { name: string; probability: number; description: string; probabilities: Record<string, number> }
+  scenario: { label: number; name: string; probability_within_group: number; within_group: { label: number; name: string; probability: number }[] }
+}
+
 export type Prediction = {
+  mode: 'multi' | 'single'
   input: {
     source: string | null
     n_channels: number
@@ -31,11 +37,8 @@ export type Prediction = {
     warnings: string[]
   }
   prediction: { label: number; scenario: string; group: string; probability: number; method: string; probabilities: ClassProb[] }
-  agreement: { models_agreeing: number; models_total: number; hierarchy_agrees: boolean; hierarchy_group_agrees: boolean; models: ModelVote[] }
-  hierarchy: {
-    group: { name: string; probability: number; description: string; probabilities: Record<string, number> }
-    scenario: { label: number; name: string; probability_within_group: number; within_group: { label: number; name: string; probability: number }[] }
-  }
+  agreement: { models_agreeing: number; models_total: number; hierarchy_agrees: boolean | null; hierarchy_group_agrees: boolean | null; models: ModelVote[] }
+  hierarchy: Hierarchy | null
   severity: {
     dsi: { expected: number; mean: number; median: number; lower: number; upper: number }
     defined_dsi_of_prediction: number
@@ -73,14 +76,22 @@ export type Sample = {
 
 export type SampleIndex = { channels: number[]; note: string; samples: Sample[] }
 
-export type Pair = [number, number]
+export type MetricRow = { name: string; kind: string; val_segment_acc: number; test_window_acc: number; test_segment_acc: number; deployed: boolean }
 
 export type Metrics = {
+  version: string
   generated: string
-  base_models: Record<string, Record<string, Pair>> | null
-  ensemble: { primary: string; summary: Record<string, Record<string, Pair>> } | null
-  hierarchical: { summary: Record<string, Record<string, Pair>>; stage2: Record<string, Record<string, Pair>> } | null
-  rul_validation: Record<string, Pair> | null
+  source: string
+  headline: {
+    ensemble_test_segment_acc: number
+    ensemble_test_window_acc: number
+    stage1_test_segment_acc: number
+    flat_group_test_segment_acc: number
+    adjacent_test_segment_acc: number
+    spearman_rho_test: number
+    baseline_v1_test_segment_acc: number
+  }
+  rows: MetricRow[]
 }
 
 export class ApiError extends Error {

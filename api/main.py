@@ -42,7 +42,7 @@ def health():
     engine = get_engine()
     return {
         "status": "ok",
-        "models_loaded": len(engine.models) + 1 + len(engine.specialists),
+        "models_loaded": engine.n_networks,
         "ensemble": engine.manifest["ensemble"]["label"],
         "artifact_version": engine.manifest["version"],
         "uptime_s": round(time.time() - STARTED, 1),
@@ -59,14 +59,15 @@ def meta():
         "tiers": TIERS,
         "rul_model": rul.DEFAULTS,
         "preprocessing": m["preprocessing"],
-        "models": [{"key": k, "name": v["name"], "channels": v["channels"]} for k, v in m["models"].items()],
+        "models": [{"key": k, "name": v["name"], "channels": v["channels"], "seeds": len(v["files"])} for k, v in m["models"].items()],
+        "fallback": m.get("fallback"),
         "ensemble": m["ensemble"]["label"],
         "input": {
             "formats": list(SUPPORTED),
             "max_bytes": MAX_UPLOAD_BYTES,
             "max_duration_s": MAX_DURATION_S,
             "min_samples_at_100hz": m["preprocessing"]["window"],
-            "channels": "1 channel (Z24 channel 22), 5 channels (22-26) or 27 channels",
+            "channels": "5 channels (Z24 reference channels 22-26) or all 27 channels; 1 channel (channel 22) runs the reduced single-sensor mode",
         },
     }
 

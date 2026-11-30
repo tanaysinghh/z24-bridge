@@ -1,290 +1,296 @@
 {
   "built_in_samples": {
     "n": 34,
-    "label_match_rate": 0.9705882352941176,
-    "max_probability_difference": 0.00603381508520176,
-    "note": "Built-in samples are pre-filtered exactly as in evaluation; differences come only from fp32 ONNX vs bf16 PyTorch inference.",
+    "label_match_rate": 1.0,
+    "max_probability_difference": 0.008633647422981339,
+    "note": "Built-in samples are pre-filtered exactly as in evaluation; differences come only from fp32 ONNX vs bf16 PyTorch inference and float32 storage of the samples.",
     "rows": [
       {
         "id": "c00-s8",
         "label": 0,
         "expected_label": 16,
         "app_label": 16,
-        "expected_probability": 0.28180351853370667,
-        "app_probability": 0.2839802680185768
+        "expected_probability": 0.3045460283756256,
+        "app_probability": 0.3088405637290191
       },
       {
         "id": "c00-s9",
         "label": 0,
         "expected_label": 1,
         "app_label": 1,
-        "expected_probability": 0.18653222918510437,
-        "app_probability": 0.18466228717156688
+        "expected_probability": 0.3017008602619171,
+        "app_probability": 0.30372982520106295
       },
       {
         "id": "c01-s8",
         "label": 1,
         "expected_label": 3,
         "app_label": 3,
-        "expected_probability": 0.1669992357492447,
-        "app_probability": 0.16704110867564634
+        "expected_probability": 0.3726961016654968,
+        "app_probability": 0.3701760500964211
       },
       {
         "id": "c01-s9",
         "label": 1,
-        "expected_label": 16,
-        "app_label": 16,
-        "expected_probability": 0.12265279144048691,
-        "app_probability": 0.12341717242985237
+        "expected_label": 2,
+        "app_label": 2,
+        "expected_probability": 0.241801455616951,
+        "app_probability": 0.24236292258052974
       },
       {
         "id": "c02-s8",
         "label": 2,
         "expected_label": 2,
         "app_label": 2,
-        "expected_probability": 0.16277626156806946,
-        "app_probability": 0.15869925130138615
+        "expected_probability": 0.4222537875175476,
+        "app_probability": 0.4235214875134099
       },
       {
         "id": "c02-s9",
         "label": 2,
         "expected_label": 2,
         "app_label": 2,
-        "expected_probability": 0.23202911019325256,
-        "app_probability": 0.22884150358137234
+        "expected_probability": 0.6550836563110352,
+        "app_probability": 0.6509290888454021
       },
       {
         "id": "c03-s8",
         "label": 3,
         "expected_label": 3,
         "app_label": 3,
-        "expected_probability": 0.28263601660728455,
-        "app_probability": 0.2802556168762654
+        "expected_probability": 0.8660261631011963,
+        "app_probability": 0.8654953120930895
       },
       {
         "id": "c03-s9",
         "label": 3,
         "expected_label": 3,
         "app_label": 3,
-        "expected_probability": 0.16224581003189087,
-        "app_probability": 0.16135426816958984
+        "expected_probability": 0.85853111743927,
+        "app_probability": 0.8580146669434499
       },
       {
         "id": "c04-s8",
         "label": 4,
-        "expected_label": 4,
-        "app_label": 4,
-        "expected_probability": 0.17323392629623413,
-        "app_probability": 0.17558146096173116
+        "expected_label": 3,
+        "app_label": 3,
+        "expected_probability": 0.29637208580970764,
+        "app_probability": 0.29873338004800926
       },
       {
         "id": "c04-s9",
         "label": 4,
         "expected_label": 1,
         "app_label": 1,
-        "expected_probability": 0.12293773144483566,
-        "app_probability": 0.12437477658867517
+        "expected_probability": 0.3458549380302429,
+        "app_probability": 0.3486989844789556
       },
       {
         "id": "c05-s8",
         "label": 5,
-        "expected_label": 5,
-        "app_label": 5,
-        "expected_probability": 0.15307073295116425,
-        "app_probability": 0.15483682813760688
+        "expected_label": 3,
+        "app_label": 3,
+        "expected_probability": 0.26164722442626953,
+        "app_probability": 0.2626422708172993
       },
       {
         "id": "c05-s9",
         "label": 5,
         "expected_label": 5,
         "app_label": 5,
-        "expected_probability": 0.21374188363552094,
-        "app_probability": 0.21659752030681087
+        "expected_probability": 0.6535183191299438,
+        "app_probability": 0.6530205137885614
       },
       {
         "id": "c06-s8",
         "label": 6,
         "expected_label": 11,
         "app_label": 11,
-        "expected_probability": 0.19545361399650574,
-        "app_probability": 0.1968621510427741
+        "expected_probability": 0.47619423270225525,
+        "app_probability": 0.47987842227953903
       },
       {
         "id": "c06-s9",
         "label": 6,
         "expected_label": 6,
         "app_label": 6,
-        "expected_probability": 0.2780737578868866,
-        "app_probability": 0.27290837969001175
+        "expected_probability": 0.6069280505180359,
+        "app_probability": 0.6029788217415639
       },
       {
         "id": "c07-s8",
         "label": 7,
         "expected_label": 11,
         "app_label": 11,
-        "expected_probability": 0.12862920761108398,
-        "app_probability": 0.12840545033317316
+        "expected_probability": 0.2846243977546692,
+        "app_probability": 0.2855863705451666
       },
       {
         "id": "c07-s9",
         "label": 7,
-        "expected_label": 7,
-        "app_label": 7,
-        "expected_probability": 0.19998404383659363,
-        "app_probability": 0.1961074084985918
+        "expected_label": 8,
+        "app_label": 8,
+        "expected_probability": 0.43834301829338074,
+        "app_probability": 0.4411348020304122
       },
       {
         "id": "c08-s8",
         "label": 8,
         "expected_label": 8,
         "app_label": 8,
-        "expected_probability": 0.2024189680814743,
-        "app_probability": 0.2049283387746817
+        "expected_probability": 0.8152849674224854,
+        "app_probability": 0.8232843340982003
       },
       {
         "id": "c08-s9",
         "label": 8,
-        "expected_label": 3,
+        "expected_label": 8,
         "app_label": 8,
-        "expected_probability": 0.1639564037322998,
-        "app_probability": 0.1617934981757503
+        "expected_probability": 0.532588005065918,
+        "app_probability": 0.53303491688279
       },
       {
         "id": "c09-s8",
         "label": 9,
-        "expected_label": 8,
-        "app_label": 8,
-        "expected_probability": 0.14184948801994324,
-        "app_probability": 0.14197672108740378
+        "expected_label": 9,
+        "app_label": 9,
+        "expected_probability": 0.3628045320510864,
+        "app_probability": 0.3543000917207969
       },
       {
         "id": "c09-s9",
         "label": 9,
-        "expected_label": 9,
-        "app_label": 9,
-        "expected_probability": 0.15384572744369507,
-        "app_probability": 0.15987954252889683
+        "expected_label": 8,
+        "app_label": 8,
+        "expected_probability": 0.39558905363082886,
+        "app_probability": 0.4042227010538102
       },
       {
         "id": "c10-s8",
         "label": 10,
         "expected_label": 11,
         "app_label": 11,
-        "expected_probability": 0.21538671851158142,
-        "app_probability": 0.21522519678488863
+        "expected_probability": 0.456808477640152,
+        "app_probability": 0.4584848054380337
       },
       {
         "id": "c10-s9",
         "label": 10,
         "expected_label": 11,
         "app_label": 11,
-        "expected_probability": 0.11935064941644669,
-        "app_probability": 0.11917442556734094
+        "expected_probability": 0.2716834843158722,
+        "app_probability": 0.2770486440578723
       },
       {
         "id": "c11-s8",
         "label": 11,
         "expected_label": 11,
         "app_label": 11,
-        "expected_probability": 0.19258110225200653,
-        "app_probability": 0.19176204538966915
+        "expected_probability": 0.5467531681060791,
+        "app_probability": 0.5489738881310361
       },
       {
         "id": "c11-s9",
         "label": 11,
-        "expected_label": 11,
-        "app_label": 11,
-        "expected_probability": 0.1018252819776535,
-        "app_probability": 0.10083756321959787
+        "expected_label": 15,
+        "app_label": 15,
+        "expected_probability": 0.2543673515319824,
+        "app_probability": 0.2542726982540213
       },
       {
         "id": "c12-s8",
         "label": 12,
         "expected_label": 11,
         "app_label": 11,
-        "expected_probability": 0.15018512308597565,
-        "app_probability": 0.15024212316376465
+        "expected_probability": 0.2864183485507965,
+        "app_probability": 0.28639986607922313
       },
       {
         "id": "c12-s9",
         "label": 12,
         "expected_label": 11,
         "app_label": 11,
-        "expected_probability": 0.15088821947574615,
-        "app_probability": 0.15067666129574295
+        "expected_probability": 0.426238089799881,
+        "app_probability": 0.4275887387691804
       },
       {
         "id": "c13-s8",
         "label": 13,
         "expected_label": 11,
         "app_label": 11,
-        "expected_probability": 0.2018033266067505,
-        "app_probability": 0.20197602404526496
+        "expected_probability": 0.5340481400489807,
+        "app_probability": 0.5369685689829327
       },
       {
         "id": "c13-s9",
         "label": 13,
         "expected_label": 11,
         "app_label": 11,
-        "expected_probability": 0.30729013681411743,
-        "app_probability": 0.3080065170529484
+        "expected_probability": 0.7594261169433594,
+        "app_probability": 0.762169572055479
       },
       {
         "id": "c14-s8",
         "label": 14,
-        "expected_label": 11,
-        "app_label": 11,
-        "expected_probability": 0.18245995044708252,
-        "app_probability": 0.18199290732134796
+        "expected_label": 14,
+        "app_label": 14,
+        "expected_probability": 0.3139743506908417,
+        "app_probability": 0.3140601281763848
       },
       {
         "id": "c14-s9",
         "label": 14,
-        "expected_label": 15,
-        "app_label": 15,
-        "expected_probability": 0.22288422286510468,
-        "app_probability": 0.22641416583547233
+        "expected_label": 14,
+        "app_label": 14,
+        "expected_probability": 0.6784198880195618,
+        "app_probability": 0.6788279276009159
       },
       {
         "id": "c15-s8",
         "label": 15,
-        "expected_label": 15,
-        "app_label": 15,
-        "expected_probability": 0.11455199867486954,
-        "app_probability": 0.11763794061866946
+        "expected_label": 11,
+        "app_label": 11,
+        "expected_probability": 0.18113937973976135,
+        "app_probability": 0.18234567519280412
       },
       {
         "id": "c15-s9",
         "label": 15,
         "expected_label": 15,
         "app_label": 15,
-        "expected_probability": 0.21242700517177582,
-        "app_probability": 0.216003820617994
+        "expected_probability": 0.2950022220611572,
+        "app_probability": 0.29458957465418456
       },
       {
         "id": "c16-s8",
         "label": 16,
         "expected_label": 16,
         "app_label": 16,
-        "expected_probability": 0.20691628754138947,
-        "app_probability": 0.20966047928623302
+        "expected_probability": 0.4317185878753662,
+        "app_probability": 0.43294423118363484
       },
       {
         "id": "c16-s9",
         "label": 16,
         "expected_label": 16,
         "app_label": 16,
-        "expected_probability": 0.17295941710472107,
-        "app_probability": 0.17458816170867453
+        "expected_probability": 0.5888871550559998,
+        "app_probability": 0.5889834639462407
       }
     ]
   },
   "raw_upload_path": {
     "n_recordings": 340,
-    "accuracy": 0.5058823529411764,
-    "hierarchy_group_accuracy": 0.5352941176470588,
-    "evaluation_pipeline_accuracy_same_seed": 0.5029411764705882,
-    "median_inference_seconds_local_cpu": 1.3244729000143707,
+    "accuracy": 0.5411764705882353,
+    "hierarchy_group_accuracy": 0.6588235294117647,
+    "evaluation_pipeline_accuracy": 0.5470588235294118,
+    "median_inference_seconds_local_cpu": 4.669617400038987,
+    "networks_loaded": 27,
+    "networks_per_request": 15,
+    "single_sensor_mode_check": {
+      "mode": "single",
+      "hierarchy": "omitted"
+    },
     "note": "Each raw 60 s test recording is band-passed on its own (as an upload would be), instead of as part of its 600 s setup record as in evaluation, so edge effects can change a few decisions."
   }
 }

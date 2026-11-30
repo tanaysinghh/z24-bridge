@@ -45,23 +45,25 @@ def main():
         label = sid // 90
         correct += r["prediction"]["label"] == label
         group_correct += r["hierarchy"]["group"]["name"] == CLASS_TO_GROUP[label]
-    ens = json.loads((RESULTS_DIR / "ensemble.json").read_text())
-    seed = str(engine.manifest["seed"])
-    primary = ens["primary_method"]
+    v2 = json.loads((RESULTS_DIR / "v2" / "final_test.json").read_text())
+    single = engine.predict(np.asarray(raw[seg_ids[0], [22], :], dtype=np.float64), 100.0)
     report = {
         "built_in_samples": {
             "n": len(sample_rows),
             "label_match_rate": float(match),
             "max_probability_difference": float(max_dp),
-            "note": "Built-in samples are pre-filtered exactly as in evaluation; differences come only from fp32 ONNX vs bf16 PyTorch inference.",
+            "note": "Built-in samples are pre-filtered exactly as in evaluation; differences come only from fp32 ONNX vs bf16 PyTorch inference and float32 storage of the samples.",
             "rows": sample_rows,
         },
         "raw_upload_path": {
             "n_recordings": len(seg_ids),
             "accuracy": correct / len(seg_ids),
             "hierarchy_group_accuracy": group_correct / len(seg_ids),
-            "evaluation_pipeline_accuracy_same_seed": ens["per_seed"][seed]["test"][primary]["segment_acc"],
+            "evaluation_pipeline_accuracy": v2["test"]["refit"]["ensemble"]["segment_acc"],
             "median_inference_seconds_local_cpu": float(np.median(times)),
+            "networks_loaded": engine.n_networks,
+            "networks_per_request": sum(len(m.members) for m in engine.models.values()) + len(engine.stage1.members) + len(next(iter(engine.specialists.values())).members),
+            "single_sensor_mode_check": {"mode": single["mode"], "hierarchy": single["hierarchy"] is None and "omitted" or "present"},
             "note": "Each raw 60 s test recording is band-passed on its own (as an upload would be), instead of as part of its 600 s setup record as in evaluation, so edge effects can change a few decisions.",
         },
     }
