@@ -1,0 +1,64 @@
+{
+  "version": "accuracy-v2",
+  "generated": "2026-11-30",
+  "source": "docs/results/v2/comparison.json",
+  "headline": {
+    "ensemble_test_segment_acc": 0.5470588235294118,
+    "ensemble_test_window_acc": 0.4888235294117647,
+    "stage1_test_segment_acc": 0.6617647058823529,
+    "flat_group_test_segment_acc": 0.6852941176470588,
+    "adjacent_test_segment_acc": 0.6558823529411765,
+    "spearman_rho_test": 0.8556979674903066,
+    "baseline_v1_test_segment_acc": 0.47647058823529415
+  },
+  "rows": [
+    {
+      "name": "WaveNet (channels 22-26)",
+      "kind": "v2 base model",
+      "val_segment_acc": 0.8,
+      "test_window_acc": 0.4164705882352941,
+      "test_segment_acc": 0.4323529411764706,
+      "deployed": false
+    },
+    {
+      "name": "InceptionTime (channel 22)",
+      "kind": "v2 base model",
+      "val_segment_acc": 0.711764705882353,
+      "test_window_acc": 0.46588235294117647,
+      "test_segment_acc": 0.5970588235294118,
+      "deployed": false
+    },
+    {
+      "name": "MiniRocket (channels 22-26)",
+      "kind": "v2 base model",
+      "val_segment_acc": 0.4647058823529412,
+      "test_window_acc": 0.3388235294117647,
+      "test_segment_acc": 0.4147058823529412,
+      "deployed": false
+    },
+    {
+      "name": "Seed-averaged validation-weighted ensemble",
+      "kind": "v2 ensemble",
+      "val_segment_acc": 0.8294117647058824,
+      "test_window_acc": 0.4888235294117647,
+      "test_segment_acc": 0.5470588235294118,
+      "deployed": true
+    },
+    {
+      "name": "Hierarchical, end to end",
+      "kind": "v2 hierarchy",
+      "val_segment_acc": 0.7294117647058823,
+      "test_window_acc": 0.4082352941176471,
+      "test_segment_acc": 0.43529411764705883,
+      "deployed": false
+    },
+    {
+      "name": "baseline-v1 deployed ensemble",
+      "kind": "baseline-v1",
+      "val_segment_acc": 0.7862745098039216,
+      "test_window_acc": 0.3890196078431372,
+      "test_segment_acc": 0.47647058823529415,
+      "deployed": false
+    }
+  ]
+}

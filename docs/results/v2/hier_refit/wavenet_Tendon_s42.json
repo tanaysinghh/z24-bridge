@@ -1,0 +1,204 @@
+{
+  "model": "wavenet",
+  "parameters": 228357,
+  "data": "z24_ch22-26_w2000_s1000",
+  "in_channels": 5,
+  "n_classes": 5,
+  "task": "specialist:Tendon",
+  "train_setups": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "args": {
+    "data": "z24_ch22-26_w2000_s1000",
+    "epochs": 80,
+    "batch_size": 64,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "dropout": 0.1,
+    "label_smoothing": 0.1,
+    "crops_per_segment": 10,
+    "patience": 25,
+    "jitter": 0.0,
+    "scale": 0.0,
+    "time_warp": 0.0,
+    "mixup": 0.0,
+    "task": "specialist:Tendon",
+    "train_setups": null,
+    "eval_test": true,
+    "spectral": false,
+    "nperseg": 512,
+    "train_on_val": true,
+    "stop_epoch": 13,
+    "seed": 42,
+    "run_name": "v2/hier_refit/wavenet_Tendon_s42"
+  },
+  "best_epoch": 13,
+  "epochs_run": 13,
+  "train_seconds": 60.00984030007385,
+  "device": "cuda",
+  "results": {
+    "train": {
+      "window_acc": 0.7353333333333333,
+      "window_macro_f1": 0.7364472876795778,
+      "segment_acc": 0.8233333333333334,
+      "segment_macro_f1": 0.8218669393847259,
+      "n_windows": 1500,
+      "n_segments": 300,
+      "confusion_segment": [
+        [
+          45,
+          15,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          58,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          7,
+          53,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          7,
+          52,
+          0
+        ],
+        [
+          9,
+          3,
+          0,
+          9,
+          39
+        ]
+      ]
+    },
+    "test": {
+      "window_acc": 0.414,
+      "window_macro_f1": 0.3268932101142344,
+      "segment_acc": 0.41,
+      "segment_macro_f1": 0.3079365079365079,
+      "n_windows": 500,
+      "n_segments": 100,
+      "confusion_segment": [
+        [
+          1,
+          9,
+          10,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          20,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          20,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          20,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          20
+        ]
+      ]
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.6104110027040754,
+      "train_crop_acc": 0.19914285714285715
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.606952154840742,
+      "train_crop_acc": 0.23714285714285716
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.5758405971527099,
+      "train_crop_acc": 0.26657142857142857
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.502105315889631,
+      "train_crop_acc": 0.338
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.4323858116694859,
+      "train_crop_acc": 0.3891428571428571
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.3808383684158325,
+      "train_crop_acc": 0.4134285714285714
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.3476276750564575,
+      "train_crop_acc": 0.444
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.272099582672119,
+      "train_crop_acc": 0.5008571428571429
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.1783993564333235,
+      "train_crop_acc": 0.5551428571428572
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.0933944057737077,
+      "train_crop_acc": 0.6177142857142857
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.0651194389888219,
+      "train_crop_acc": 0.6505714285714286
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.9670167466572352,
+      "train_crop_acc": 0.7145714285714285
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.9219919302804129,
+      "train_crop_acc": 0.7311428571428571
+    }
+  ]
+}

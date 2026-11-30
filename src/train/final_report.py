@@ -29,7 +29,7 @@ def g(p):
 
 def main():
     final, ens, hier, rul = load("final_models"), load("ensemble"), load("hierarchical"), load("rul")
-    dep = load("deployment_check") if (RESULTS_DIR / "deployment_check.json").exists() else None
+    dep = None
     primary = ens["primary_method"]
     rows = []
     for k, name in ARCHS.items():
@@ -129,7 +129,7 @@ Z24 has no remaining-life ground truth, so RUL in years is **not** validated. Th
 | Part 1 experiments | `docs/results/exp/`, `docs/results/experiments/`, `docs/experiments.md` |
 | Deployment check | `docs/results/deployment_check.json` |
 """
-    (DOCS / "final_results.md").write_text(text, encoding="utf-8")
+    (RESULTS_DIR / "baseline_v1_final_results.md").write_text(text, encoding="utf-8")
 
     ens_all = "; ".join(f"{ENS[k]} {g(ens['summary'][k]['test_segment_acc'])}%" for k in ENS)
     pres = f"""# Presentation numbers
@@ -150,30 +150,8 @@ Suggested wording for the RUL slide: "RUL is a model-based prognostic estimate d
 
 Context for comparisons: prior work (Elios-Lab, IEEE OJIES 2024) reports 60-65% on 5- or 15-class subsets of the ambient Z24 data with a different protocol. That figure is not comparable to this project's 17-class, unseen-setup evaluation.
 """
-    (DOCS / "presentation_numbers.md").write_text(pres, encoding="utf-8")
-    readme = ROOT / "README.md"
-    summary = [
-        "| Model or method | Test, per 60 s recording | Test, per 20 s window |",
-        "|---|---|---|",
-    ]
-    for k, name in ARCHS.items():
-        s = final["summary"][k]
-        summary.append(f"| {name} | {f(s['test_segment_acc'])} % | {f(s['test_window_acc'])} % |")
-    for k, name in ENS.items():
-        s = ens["summary"][k]
-        if k == primary:
-            summary.append(f"| **{name}** (deployed, chosen on validation) | **{f(s['test_segment_acc'])} %** | {f(s['test_window_acc'])} % |")
-        else:
-            summary.append(f"| {name} | {f(s['test_segment_acc'])} % | {f(s['test_window_acc'])} % |")
-    summary.append(f"| Hierarchical, end to end | {f(h['test_segment_acc'])} % | {f(h['test_window_acc'])} % |")
-    summary.append(f"| Hierarchical Stage 1, damage group (5 classes) | {f(st1['test_segment_acc'])} % | {f(st1['test_window_acc'])} % |")
-    summary.append(f"| Severity ordering, Spearman rho (predicted vs defined DSI) | {rs['test_spearman_rho'][0]:.2f} +- {rs['test_spearman_rho'][1]:.2f} | |")
-    content = readme.read_text(encoding="utf-8")
-    start = content.index("## Results")
-    end = content.index("Every number is on")
-    content = content[:start] + "## Results\n\n" + "\n".join(summary) + "\n\n" + content[end:]
-    readme.write_text(content, encoding="utf-8")
-    print((DOCS / "presentation_numbers.md").read_text(encoding="utf-8"))
+    (RESULTS_DIR / "baseline_v1_presentation_numbers.md").write_text(pres, encoding="utf-8")
+    print((RESULTS_DIR / "baseline_v1_presentation_numbers.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
