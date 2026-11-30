@@ -27,6 +27,16 @@ Classical PDT work uses **operational modal analysis**: identify natural frequen
 
 Comparisons should note the evaluation protocol. As `docs/dataset.md` and `docs/results_review2.md` explain, the records of one setup are contiguous slices of one continuous measurement. Random window-level splits therefore put near-duplicate signal in both train and test and inflate accuracy. This project uses a **setup-held-out split**, which is stricter, so its numbers are not directly comparable with random-split figures.
 
+## 5. Methods added in the final phase
+
+**Data augmentation for time series.** Um et al. (2017) introduced jittering, scaling, magnitude warping and time warping for wearable-sensor CNNs, and Iwana and Uchida (2021) benchmarked these families across 128 datasets, finding that their benefit depends strongly on the dataset and that transformations which change the information carrying the label can hurt. Mixup (Zhang et al., 2018) trains on convex combinations of input pairs and their labels as a regulariser. For Z24 the label lives in small shifts of resonance frequency, so time warping is risky by construction: a 2 % warp shifts every mode by about half as much as the largest pier settlement does (95 mm lowers the first mode by about 4 %). Part 1 therefore tested only mild versions and kept a change only if it improved validation accuracy (`docs/experiments.md`).
+
+**Stacked generalisation.** Wolpert (1992) proposed training a meta-learner on the predictions of base models, where those predictions must come from data the base models did not see, usually through cross-validation. Here the base models' out-of-fold predictions on held-out training setups feed a multinomial logistic regression. Simple averaging and accuracy-weighted averaging are the standard baselines it is compared against. Each base model's probabilities are first calibrated by temperature scaling (Guo et al., 2017), which divides the logits by one scalar fitted to minimise negative log-likelihood and leaves the predicted class unchanged.
+
+**Hierarchical classification.** Silla and Freitas (2011) survey classifiers that follow a class taxonomy. The local-classifier-per-parent-node design used here first predicts the parent (the damage group) and then applies a specialist for that parent. Its known weakness is error propagation: a wrong Stage 1 decision cannot be undone by Stage 2, which is why the hierarchy is compared against the flat ensemble with the same test data.
+
+**Prognostics and remaining useful life.** Lei et al. (2018) review machinery prognostics and separate physics-based, statistical and data-driven RUL models; all of them need degradation histories or failure times to calibrate. For civil structures, Frangopol, Kallen and van Noortwijk (2004) review probabilistic life-cycle models in which a condition index degrades over time along a parametric curve with uncertain parameters, propagated by Monte Carlo simulation. VibraDiagnose follows that template with a power-law degradation of a Damage Severity Index and a 100-year design working life, the value EN 1990 assigns to bridges. Because Z24 has no degradation histories, the curve's parameters are assumptions, and only the ordering of the predicted severity can be checked against data (`docs/rul_method.md`).
+
 ## References
 
 1. A. van den Oord, S. Dieleman, H. Zen, K. Simonyan, O. Vinyals, A. Graves, N. Kalchbrenner, A. Senior, K. Kavukcuoglu. *WaveNet: A Generative Model for Raw Audio.* arXiv:1609.03499, 2016.
@@ -38,3 +48,12 @@ Comparisons should note the evaluation protocol. As `docs/dataset.md` and `docs/
 7. J. Maeck, G. De Roeck. *Damage assessment using vibration analysis on the Z24-bridge.* Mechanical Systems and Signal Processing 17(1), 2003.
 8. E. Reynders, G. De Roeck. *Continuous vibration monitoring and progressive damage testing on the Z24 bridge.* Encyclopedia of Structural Health Monitoring, Wiley, 2009.
 9. Elios-Lab (Politecnico di Torino). *WaveNet and MiniRocket for Structural Health Monitoring of the Z24 Bridge.* IEEE Open Journal of the Industrial Electronics Society, 2024. DOI: 10.1109/OJIES.2024.3434341
+10. D. H. Wolpert. *Stacked generalization.* Neural Networks 5(2), 241-259, 1992.
+11. C. N. Silla Jr., A. A. Freitas. *A survey of hierarchical classification across different application domains.* Data Mining and Knowledge Discovery 22, 31-72, 2011.
+12. C. Guo, G. Pleiss, Y. Sun, K. Q. Weinberger. *On Calibration of Modern Neural Networks.* Proc. ICML, 2017.
+13. H. Zhang, M. Cisse, Y. N. Dauphin, D. Lopez-Paz. *mixup: Beyond Empirical Risk Minimization.* Proc. ICLR, 2018.
+14. T. T. Um, F. M. J. Pfister, D. Pichler, S. Endo, M. Lang, S. Hirche, U. Fietzek, D. Kulić. *Data augmentation of wearable sensor data for Parkinson's disease monitoring using convolutional neural networks.* Proc. ICMI, 2017.
+15. B. K. Iwana, S. Uchida. *An empirical survey of data augmentation for time series classification with neural networks.* PLOS ONE 16(7), e0254841, 2021.
+16. Y. Lei, N. Li, L. Guo, N. Li, T. Yan, J. Lin. *Machinery health prognostics: A systematic review from data acquisition to RUL prediction.* Mechanical Systems and Signal Processing 104, 799-834, 2018.
+17. D. M. Frangopol, M.-J. Kallen, J. M. van Noortwijk. *Probabilistic models for life-cycle performance of deteriorating structures: review and future directions.* Progress in Structural Engineering and Materials 6(4), 197-212, 2004.
+18. CEN. *EN 1990:2002 Eurocode: Basis of structural design.* European Committee for Standardization, 2002.
