@@ -15,6 +15,12 @@ const TIERS: Tier[] = [
   { index: 4, name: 'Critical', lower: 0.8, upper: 1.0001, action: '', urgency: '' },
 ]
 
+const ENSEMBLE_TEXT: Record<string, string> = {
+  simple_average: 'a simple average of their calibrated probabilities',
+  val_weighted_average: 'a validation-weighted average of their calibrated probabilities',
+  stacking: 'a logistic-regression stacking ensemble fitted on out-of-fold predictions from the training setups',
+}
+
 type Last = { kind: 'sample'; id: string } | { kind: 'file'; file: File; fs?: number }
 
 export default function App() {
@@ -25,6 +31,7 @@ export default function App() {
   const [result, setResult] = useState<Prediction | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [canRetry, setCanRetry] = useState(false)
   const last = useRef<Last | null>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
 
@@ -35,6 +42,7 @@ export default function App() {
 
   const run = useCallback(async (job: Last) => {
     last.current = job
+    setCanRetry(true)
     setBusy(true)
     setError(null)
     try {
@@ -93,7 +101,7 @@ export default function App() {
                 <AlertCircle size={18} className="mt-0.5 shrink-0 text-warn" aria-hidden="true" />
                 <span>{error}</span>
               </div>
-              {last.current && (
+              {canRetry && (
                 <button type="button" onClick={() => last.current && run(last.current)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 self-start rounded-md border border-line bg-surface px-4 text-sm font-semibold text-ink-2 hover:border-accent hover:text-accent sm:self-auto">
                   <RotateCcw size={15} aria-hidden="true" /> Try again
                 </button>
@@ -130,7 +138,7 @@ export default function App() {
           <div className="grid gap-8 md:grid-cols-3">
             {[
               ['Signal', 'One fixed reference accelerometer (Z24 channel 22) or the five reference sensors 22 to 26, band-passed 0.5 to 30 Hz and cut into 20 s windows with 50% overlap, each z-scored.'],
-              ['Models', 'WaveNet, InceptionTime and MiniRocket, combined by a logistic-regression stacking ensemble fitted on out-of-fold predictions from the training setups. A separate hierarchical classifier predicts the damage group, then the scenario.'],
+              ['Models', `WaveNet, InceptionTime and MiniRocket, combined by ${ENSEMBLE_TEXT[metrics?.ensemble?.primary ?? ''] ?? 'an ensemble chosen on the validation setup'}. Simple averaging, validation-weighted averaging and logistic-regression stacking were compared and the deployed method was chosen on the validation setup only. A separate hierarchical classifier predicts the damage group, then the scenario.`],
               ['Severity and RUL', 'Each scenario has a defined damage severity index from 0 to 1. Class probabilities become a DSI distribution, and a power-law degradation model turns it into a remaining-useful-life distribution by Monte Carlo.'],
             ].map(([t, d]) => (
               <div key={t} className="border-t border-line pt-4">
