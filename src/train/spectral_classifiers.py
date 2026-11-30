@@ -51,7 +51,16 @@ def evaluate_val(data, scores):
     return evaluate_scores(scores, data["val_y"], data["val_window_segment_id"], segment_lookup(data, "val"))
 
 
-def screen_rows(kind, data, channels, nperseg, relative, param_list, rows):
+def fit_key(channels, nperseg, relative, params):
+    return json.dumps([channels, nperseg, relative, {k: v for k, v in sorted(params.items()) if k != "max_iter"}])
+
+
+def screen_rows(kind, get_data, channels, nperseg, relative, param_list, rows):
+    done = {fit_key(r["channels"], r["nperseg"], r["relative"], r["params"]) for r in rows}
+    param_list = [p for p in param_list if fit_key(channels, nperseg, relative, p) not in done]
+    if not param_list:
+        return
+    data = get_data()
     Xtr, Xva = features(data, "train", nperseg, relative), features(data, "val", nperseg, relative)
     for params in param_list:
         with Timer() as t:
@@ -69,23 +78,25 @@ def screen_rows(kind, data, channels, nperseg, relative, param_list, rows):
             print(json.dumps(row), flush=True)
 
 
-def screen(kind):
-    rows = []
+def screen(kind, resume_log=None):
+    rows = [json.loads(l) for l in open(resume_log, encoding="utf-8") if l.startswith("{")] if resume_log else []
     cache = {}
+
+    def loader(channels):
+        return lambda: cache.setdefault(channels, load_processed(DATASETS[channels]))
+
     feature_grid = list(itertools.product(DATASETS, (256, 512, 1024), (True, False)))
     if kind == "lr":
         for channels, nperseg, relative in feature_grid:
-            data = cache.setdefault(channels, load_processed(DATASETS[channels]))
-            screen_rows(kind, data, channels, nperseg, relative, grid(kind), rows)
+            screen_rows(kind, loader(channels), channels, nperseg, relative, grid(kind), rows)
     else:
         default = {"learning_rate": 0.1, "max_leaf_nodes": 31, "l2_regularization": 0.0, "max_iter": max(HGB_GRID["max_iter"])}
         for channels, nperseg, relative in feature_grid:
-            data = cache.setdefault(channels, load_processed(DATASETS[channels]))
-            screen_rows(kind, data, channels, nperseg, relative, [default], rows)
+            screen_rows(kind, loader(channels), channels, nperseg, relative, [default], rows)
         f = max(rows, key=lambda r: (r["val_window_acc"], r["val_segment_acc"]))
         params = [{**p, "max_iter": max(HGB_GRID["max_iter"])} for p in grid(kind) if p["max_iter"] == max(HGB_GRID["max_iter"])]
         params = [p for p in params if p != default]
-        screen_rows(kind, cache[f["channels"]], f["channels"], f["nperseg"], f["relative"], params, rows)
+        screen_rows(kind, loader(f["channels"]), f["channels"], f["nperseg"], f["relative"], params, rows)
     best = max(rows, key=lambda r: (r["val_window_acc"], r["val_segment_acc"]))
     out = RESULTS_DIR / "v2" / f"psd_{kind}_screen.json"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -130,9 +141,10 @@ def main():
     parser.add_argument("--train-on-val", action="store_true")
     parser.add_argument("--eval-test", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--resume-log", default=None)
     args = parser.parse_args()
     if args.screen:
-        print("best", json.dumps(screen(args.kind)))
+        print("best", json.dumps(screen(args.kind, args.resume_log)))
         return
     config = json.loads((RESULTS_DIR / "v2" / f"psd_{args.kind}_screen.json").read_text())["best"]
     fit_final(args.kind, config, args.run_name, args.train_on_val, args.eval_test, args.seed)

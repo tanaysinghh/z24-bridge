@@ -1,0 +1,89 @@
+{
+  "rule": "highest validation recording accuracy, window accuracy as tie-break (decision V7); adopt only if it clears the baseline-v1 bar (V8)",
+  "members": [
+    "wavenet",
+    "inceptiontime",
+    "minirocket"
+  ],
+  "temperatures": {
+    "wavenet": 0.8645046948905349,
+    "inceptiontime": 0.8861528694344736,
+    "minirocket": 0.20497763081775733
+  },
+  "weights": {
+    "wavenet": 0.7223529411764706,
+    "inceptiontime": 0.5658823529411765,
+    "minirocket": 0.3776470588235294
+  },
+  "val": {
+    "window_acc": 0.7258823529411764,
+    "segment_acc": 0.8294117647058824,
+    "group_segment_acc": 0.9176470588235294,
+    "adjacent_segment_acc": 0.8764705882352941,
+    "segment_macro_f1": 0.816693285501335
+  },
+  "baseline_v1_val": {
+    "segment_acc": 0.7862745098039216,
+    "window_acc": 0.6713725490196079
+  },
+  "bar": {
+    "segment_acc": 0.7962745098039216,
+    "window_acc": 0.6713725490196079
+  },
+  "beats_baseline_v1_on_validation": true,
+  "refit": {
+    "wavenet": {
+      "stop_epoch": 36,
+      "best_epochs_setups_1_6": [
+        39,
+        21,
+        36
+      ],
+      "runs": [
+        "v2/refit/wavenet_s42",
+        "v2/refit/wavenet_s1",
+        "v2/refit/wavenet_s2"
+      ],
+      "commands": [
+        "wavenet v2/refit/wavenet_s42 --data z24_ch22-26_w2000_s1000 --lr 0.003 --weight-decay 0.01 --dropout 0.1 --label-smoothing 0.1 --crops-per-segment 5 --batch-size 64 --epochs 80 --jitter 0.0 --scale 0.0 --time-warp 0.0 --mixup 0.0 --task flat --seed 42 --stop-epoch 36 --train-on-val --eval-test",
+        "wavenet v2/refit/wavenet_s1 --data z24_ch22-26_w2000_s1000 --lr 0.003 --weight-decay 0.01 --dropout 0.1 --label-smoothing 0.1 --crops-per-segment 5 --batch-size 64 --epochs 80 --jitter 0.0 --scale 0.0 --time-warp 0.0 --mixup 0.0 --task flat --seed 1 --stop-epoch 36 --train-on-val --eval-test",
+        "wavenet v2/refit/wavenet_s2 --data z24_ch22-26_w2000_s1000 --lr 0.003 --weight-decay 0.01 --dropout 0.1 --label-smoothing 0.1 --crops-per-segment 5 --batch-size 64 --epochs 80 --jitter 0.0 --scale 0.0 --time-warp 0.0 --mixup 0.0 --task flat --seed 2 --stop-epoch 36 --train-on-val --eval-test"
+      ]
+    },
+    "inceptiontime": {
+      "stop_epoch": 62,
+      "best_epochs_setups_1_6": [
+        64,
+        62,
+        55
+      ],
+      "runs": [
+        "v2/refit/inceptiontime_s42",
+        "v2/refit/inceptiontime_s1",
+        "v2/refit/inceptiontime_s2"
+      ],
+      "commands": [
+        "inceptiontime v2/refit/inceptiontime_s42 --data z24_ch22_w2000_s1000 --lr 0.001 --weight-decay 0.01 --dropout 0.0 --label-smoothing 0.1 --crops-per-segment 5 --batch-size 64 --epochs 80 --task flat --seed 42 --stop-epoch 62 --train-on-val --eval-test",
+        "inceptiontime v2/refit/inceptiontime_s1 --data z24_ch22_w2000_s1000 --lr 0.001 --weight-decay 0.01 --dropout 0.0 --label-smoothing 0.1 --crops-per-segment 5 --batch-size 64 --epochs 80 --task flat --seed 1 --stop-epoch 62 --train-on-val --eval-test",
+        "inceptiontime v2/refit/inceptiontime_s2 --data z24_ch22_w2000_s1000 --lr 0.001 --weight-decay 0.01 --dropout 0.0 --label-smoothing 0.1 --crops-per-segment 5 --batch-size 64 --epochs 80 --task flat --seed 2 --stop-epoch 62 --train-on-val --eval-test"
+      ]
+    },
+    "minirocket": {
+      "alphas": [
+        3162.2776601683795,
+        3162.2776601683795,
+        3162.2776601683795
+      ],
+      "runs": [
+        "v2/refit/minirocket_s42",
+        "v2/refit/minirocket_s1",
+        "v2/refit/minirocket_s2"
+      ],
+      "commands": [
+        "minirocket v2/refit/minirocket_s42 --data z24_ch22-26_w2000_s1000 --alpha-mode fixed --alpha 3162.2776601683795 --train-on-val --eval-test --seed 42",
+        "minirocket v2/refit/minirocket_s1 --data z24_ch22-26_w2000_s1000 --alpha-mode fixed --alpha 3162.2776601683795 --train-on-val --eval-test --seed 1",
+        "minirocket v2/refit/minirocket_s2 --data z24_ch22-26_w2000_s1000 --alpha-mode fixed --alpha 3162.2776601683795 --train-on-val --eval-test --seed 2"
+      ]
+    }
+  }
+}

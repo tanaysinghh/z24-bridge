@@ -116,7 +116,7 @@ def select():
             stop = int(np.median([run_json(r)["best_epoch"] for r in runs]))
             plan[task] = stop
             lines += [torch_command("wavenet", r, wavenet_run(task, s, True), s, stop) for r, s in zip(runs, SEEDS)]
-        (RESULTS_DIR.parents[1] / "scripts" / "v2_hier_refit.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (RESULTS_DIR.parents[1] / "scripts" / "v2_hier_refit.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     frozen = {"rule": "highest validation end-to-end recording accuracy with hard routing (V13)", "stage1": chosen["stage1"], "stage2": chosen["stage2"], "wavenet_stop_epochs": plan, "psd_config": psd_config(), "val": chosen["val"]}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "hier_selection.json").write_text(json.dumps(rows, indent=2))

@@ -201,7 +201,7 @@ def refit_plan(members):
 
 def write_queue(frozen):
     lines = [c for m in frozen["members"] for c in frozen["refit"][m]["commands"] if not c.startswith("python")]
-    (RESULTS_DIR.parents[1] / "scripts" / "v2_refit.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (RESULTS_DIR.parents[1] / "scripts" / "v2_refit.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def ensure_test_preds(member, run):
