@@ -1,27 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-
-function useWidth(fallback: number) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(fallback)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const update = () => setWidth(Math.max(240, Math.round(el.getBoundingClientRect().width)))
-    update()
-    const ro = new ResizeObserver(update)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  return [ref, width] as const
-}
-
-function fmtTick(v: number) {
-  const a = Math.abs(v)
-  if (a === 0) return '0'
-  if (a >= 100) return v.toFixed(0)
-  if (a < 0.01) return v.toExponential(0)
-  return Number(v.toPrecision(2)).toString()
-}
+import { useMemo } from 'react'
+import type { Tier } from '../bridge/scenarios'
+import { fmtTick, niceTicks, PAD, useWidth } from './chartUtils'
 
 type LineProps = {
   x: number[]
@@ -35,18 +14,6 @@ type LineProps = {
   fill?: boolean
 }
 
-const PAD = { l: 52, r: 12, t: 12, b: 34 }
-
-function niceTicks(min: number, max: number, count = 5) {
-  const span = max - min || 1
-  const step = Math.pow(10, Math.floor(Math.log10(span / count)))
-  const err = (count * step) / span
-  const mult = err <= 0.15 ? 10 : err <= 0.35 ? 5 : err <= 0.75 ? 2 : 1
-  const s = step * mult
-  const ticks = []
-  for (let v = Math.ceil(min / s) * s; v <= max + 1e-9; v += s) ticks.push(Number(v.toFixed(6)))
-  return ticks
-}
 
 export function LineChart({ x, y, height = 220, xLabel, yLabel, marker, ariaLabel, xTicks, fill = false }: LineProps) {
   const [ref, W] = useWidth(280)
@@ -66,37 +33,37 @@ export function LineChart({ x, y, height = 220, xLabel, yLabel, marker, ariaLabe
 
   return (
     <div ref={ref} className="w-full min-w-0 overflow-hidden">
-    <svg width={W} height={height} viewBox={`0 0 ${W} ${height}`} className="block" role="img" aria-label={ariaLabel}>
-      {geo.yt.map((v) => (
-        <g key={`y${v}`}>
-          <line x1={PAD.l} x2={W - PAD.r} y1={geo.sy(v)} y2={geo.sy(v)} stroke="#e3e8ee" />
-          <text x={PAD.l - 6} y={geo.sy(v) + 4} textAnchor="end" fontSize="11" fill="#5f6b78" className="tnum">
-            {fmtTick(v)}
+      <svg width={W} height={height} viewBox={`0 0 ${W} ${height}`} className="block" role="img" aria-label={ariaLabel}>
+        {geo.yt.map((v) => (
+          <g key={`y${v}`}>
+            <line x1={PAD.l} x2={W - PAD.r} y1={geo.sy(v)} y2={geo.sy(v)} className="stroke-line" />
+            <text x={PAD.l - 6} y={geo.sy(v) + 4} textAnchor="end" fontSize="11.5" className="fill-muted font-mono">
+              {fmtTick(v)}
+            </text>
+          </g>
+        ))}
+        {geo.xt.map((v) => (
+          <text key={`x${v}`} x={geo.sx(v)} y={height - PAD.b + 17} textAnchor="middle" fontSize="11.5" className="fill-muted font-mono">
+            {v}
           </text>
-        </g>
-      ))}
-      {geo.xt.map((v) => (
-        <text key={`x${v}`} x={geo.sx(v)} y={height - PAD.b + 16} textAnchor="middle" fontSize="11" fill="#5f6b78" className="tnum">
-          {v}
+        ))}
+        {fill && <path d={geo.area} className="fill-accent" opacity="0.08" />}
+        <path d={geo.d} fill="none" className="stroke-accent" strokeWidth="1.3" strokeLinejoin="round" />
+        {marker && (
+          <g>
+            <line x1={geo.sx(marker.x)} x2={geo.sx(marker.x)} y1={PAD.t} y2={PAD.t + geo.ih} className="stroke-warn" strokeDasharray="4 3" />
+            <text x={geo.sx(marker.x) + 6} y={PAD.t + 12} fontSize="11.5" fontWeight="600" className="fill-warn font-mono">
+              {marker.label}
+            </text>
+          </g>
+        )}
+        <text x={(PAD.l + W - PAD.r) / 2} y={height - 3} textAnchor="middle" fontSize="11.5" className="fill-muted">
+          {xLabel}
         </text>
-      ))}
-      {fill && <path d={geo.area} fill="#2f6f9f" opacity="0.08" />}
-      <path d={geo.d} fill="none" stroke="#2f6f9f" strokeWidth="1.2" strokeLinejoin="round" />
-      {marker && (
-        <g>
-          <line x1={geo.sx(marker.x)} x2={geo.sx(marker.x)} y1={PAD.t} y2={PAD.t + geo.ih} stroke="#b5512f" strokeDasharray="4 3" />
-          <text x={geo.sx(marker.x) + 6} y={PAD.t + 12} fontSize="11" fill="#b5512f" fontWeight="600">
-            {marker.label}
-          </text>
-        </g>
-      )}
-      <text x={(PAD.l + W - PAD.r) / 2} y={height - 4} textAnchor="middle" fontSize="11" fill="#5f6b78">
-        {xLabel}
-      </text>
-      <text x={12} y={PAD.t + geo.ih / 2} textAnchor="middle" fontSize="11" fill="#5f6b78" transform={`rotate(-90 12 ${PAD.t + geo.ih / 2})`}>
-        {yLabel}
-      </text>
-    </svg>
+        <text x={12} y={PAD.t + geo.ih / 2} textAnchor="middle" fontSize="11.5" className="fill-muted" transform={`rotate(-90 12 ${PAD.t + geo.ih / 2})`}>
+          {yLabel}
+        </text>
+      </svg>
     </div>
   )
 }
@@ -110,47 +77,48 @@ export function Histogram({ edges, counts, lower, upper, median }: { edges: numb
   const bw = (W - 8) / counts.length
   return (
     <div ref={ref} className="w-full min-w-0 overflow-hidden">
-    <svg width={W} height={height + 22} viewBox={`0 0 ${W} ${height + 22}`} className="block" role="img" aria-label={`Monte Carlo distribution of remaining useful life, median ${median.toFixed(0)} years`}>
-      {counts.map((c, i) => {
-        const inside = edges[i + 1] >= lower && edges[i] <= upper
-        const h = (c / max) * height
-        return <rect key={i} x={4 + i * bw + 1} y={height - h} width={Math.max(bw - 2, 1)} height={h} rx="2" fill={inside ? '#2f6f9f' : '#c9d6e2'} />
-      })}
-      <line x1={sx(median)} x2={sx(median)} y1={0} y2={height} stroke="#1f2933" strokeWidth="1.5" />
-      {[0, xmax / 2, xmax].map((v) => (
-        <text key={v} x={Math.min(Math.max(sx(v), 14), W - 14)} y={height + 16} textAnchor="middle" fontSize="11" fill="#5f6b78" className="tnum">
-          {v.toFixed(0)} y
-        </text>
-      ))}
-    </svg>
+      <svg width={W} height={height + 22} viewBox={`0 0 ${W} ${height + 22}`} className="block" role="img" aria-label={`Monte Carlo distribution of remaining useful life, median ${median.toFixed(0)} years`}>
+        {counts.map((c, i) => {
+          const inside = edges[i + 1] >= lower && edges[i] <= upper
+          const h = (c / max) * height
+          return <rect key={i} x={4 + i * bw + 1} y={height - h} width={Math.max(bw - 2, 1)} height={h} rx="2" className={inside ? 'fill-accent' : 'fill-line-2'} />
+        })}
+        <line x1={sx(median)} x2={sx(median)} y1={0} y2={height} className="stroke-ink" strokeWidth="1.5" />
+        {[0, xmax / 2, xmax].map((v) => (
+          <text key={v} x={Math.min(Math.max(sx(v), 14), W - 14)} y={height + 16} textAnchor="middle" fontSize="11.5" className="fill-muted font-mono">
+            {v.toFixed(0)} y
+          </text>
+        ))}
+      </svg>
     </div>
   )
 }
 
-export function DsiScale({ value, lower, upper, tiers }: { value: number; lower: number; upper: number; tiers: { name: string; lower: number; upper: number }[] }) {
+const TIER_FILL = ['fill-tier-0', 'fill-tier-1', 'fill-tier-2', 'fill-tier-3', 'fill-tier-4']
+
+export function DsiScale({ value, lower, upper, tiers }: { value: number; lower: number; upper: number; tiers: Tier[] }) {
   const [ref, W] = useWidth(260)
-  const colors = ['#2f7a5c', '#6a9a3a', '#b08a16', '#c26a2c', '#b5362f']
   const H = 46
   const sx = (v: number) => 4 + Math.max(0, Math.min(1, v)) * (W - 8)
   return (
     <div ref={ref} className="w-full min-w-0 overflow-hidden">
-    <svg width={W} height={H + 24} viewBox={`0 0 ${W} ${H + 24}`} className="block" role="img" aria-label={`Damage severity index ${value.toFixed(2)} on a 0 to 1 scale`}>
-      {tiers.map((t, i) => (
-        <g key={t.name}>
-          <rect x={sx(t.lower)} y={18} width={sx(Math.min(t.upper, 1)) - sx(t.lower) - 2} height={10} rx="2" fill={colors[i]} opacity="0.85" />
-          <text x={(sx(t.lower) + sx(Math.min(t.upper, 1))) / 2} y={H + 16} textAnchor="middle" fontSize="11" fill="#5f6b78">
-            {W < 330 && t.name.length > 6 ? t.name.slice(0, 3) + '.' : t.name}
+      <svg width={W} height={H + 24} viewBox={`0 0 ${W} ${H + 24}`} className="block" role="img" aria-label={`Damage severity index ${value.toFixed(2)} on a 0 to 1 scale, 90% interval ${lower.toFixed(2)} to ${upper.toFixed(2)}`}>
+        {tiers.map((t, i) => (
+          <g key={t.name}>
+            <rect x={sx(t.lower)} y={18} width={Math.max(sx(Math.min(t.upper, 1)) - sx(t.lower) - 2, 1)} height={10} rx="2" className={TIER_FILL[i] ?? 'fill-muted'} opacity="0.9" />
+            <text x={(sx(t.lower) + sx(Math.min(t.upper, 1))) / 2} y={H + 16} textAnchor="middle" fontSize="11.5" className="fill-muted">
+              {W < 330 && t.name.length > 6 ? t.name.slice(0, 3) + '.' : t.name}
+            </text>
+          </g>
+        ))}
+        <rect x={sx(lower)} y={14} width={Math.max(sx(upper) - sx(lower), 2)} height={18} rx="3" fill="none" className="stroke-ink" strokeWidth="1.2" strokeDasharray="3 2" />
+        <path d={`M${sx(value) - 7},2 L${sx(value) + 7},2 L${sx(value)},13 Z`} className="fill-ink" />
+        {[0, 0.5, 1].map((v) => (
+          <text key={v} x={Math.min(Math.max(sx(v), 8), W - 8)} y={H} textAnchor="middle" fontSize="11" className="fill-faint font-mono">
+            {v.toFixed(1)}
           </text>
-        </g>
-      ))}
-      <rect x={sx(lower)} y={14} width={Math.max(sx(upper) - sx(lower), 2)} height={18} rx="3" fill="none" stroke="#1f2933" strokeWidth="1.2" strokeDasharray="3 2" />
-      <path d={`M${sx(value) - 7},2 L${sx(value) + 7},2 L${sx(value)},13 Z`} fill="#1f2933" />
-      {[0, 0.5, 1].map((v) => (
-        <text key={v} x={Math.min(Math.max(sx(v), 8), W - 8)} y={H} textAnchor="middle" fontSize="11" fill="#8b97a5" className="tnum">
-          {v.toFixed(1)}
-        </text>
-      ))}
-    </svg>
+        ))}
+      </svg>
     </div>
   )
 }

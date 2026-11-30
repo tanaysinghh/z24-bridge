@@ -128,6 +128,8 @@ npm run dev
 
 The frontend reads the API URL from `VITE_API_URL` (default `http://localhost:8000`).
 
+Both interfaces share one design system (`web/src/design/tokens.css`) and one illustrative bridge engine (`web/src/bridge/`). Scenario names, DSIs and tiers for the bridge are parsed from `docs/dataset.md` and `docs/rul_method.md`. After changing anything in `web/src/bridge/`, rebuild the dashboard's copy with `npm run build:bridge` (writes `dashboard/assets/vd-bridge.js`). The multi-channel signal viewer reads `web/public/samples/signals/`, exported from `deploy/artifacts/samples.npz` by `python scripts/export_web_signals.py`. Design decisions are in `docs/decisions.md` (section "Interface overhaul").
+
 ## API
 
 | Method | Path | Description |
