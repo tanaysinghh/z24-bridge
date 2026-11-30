@@ -156,3 +156,8 @@ def taxonomy():
     from src.taxonomy import CLASS_TO_GROUP, DSI, GROUP_MEMBERS, GROUP_NAMES, TIERS
 
     return {"groups": GROUP_NAMES, "members": GROUP_MEMBERS, "class_to_group": CLASS_TO_GROUP, "dsi": DSI, "tiers": TIERS}
+
+
+def v2_comparison():
+    path = RESULTS / "v2" / "comparison.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None

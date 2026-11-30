@@ -1,0 +1,2 @@
+inceptiontime v2/it_mc_spec_s1 --data z24_ch22-26_w2000_s1000 --spectral --nperseg 256 --seed 1
+inceptiontime v2/it_mc_spec_s2 --data z24_ch22-26_w2000_s1000 --spectral --nperseg 256 --seed 2

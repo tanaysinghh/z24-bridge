@@ -84,3 +84,56 @@ Deltas are in percentage points against the reference of each row; values come f
 | MiniRocket | channels 22-26 | multivariate MiniRocket, 10k kernels, ridge alpha by leave-one-setup-out CV over setups 1-6 | n/a |
 
 Each final configuration was retrained with seeds 42, 1 and 2 under the full protocol and evaluated once on the test setups. Checkpoints are in `models/final/` (not tracked); the seed-42 models are exported to ONNX in `deploy/artifacts/`.
+
+# Accuracy push (accuracy-v2)
+
+Branch `accuracy-v2`, compared against the tag `baseline-v1`. Same split and rules: every choice below used validation setup 7 only; test setups 8-9 were evaluated once, after the configuration was frozen and committed. Pre-registered rules are V1-V16 in `docs/decisions.md`. Test results and the full comparison are generated into [`docs/results/v2_comparison.md`](results/v2_comparison.md).
+
+## Step 1: multi-channel input
+
+Reused from Part 1 (above): channels 22-26 beat channel 22 on validation for WaveNet (+4.7 points) and MiniRocket (+9.3) and lost for InceptionTime (-2.7). The log-PSD screen repeated the comparison for spectral features: channels 22-26 reached 54.8 % validation window accuracy with logistic regression against 37.8 % for channel 22 alone.
+
+## Step 2: spectral features (validation, %)
+
+| Model | Setting chosen on validation | Val window | Val recording | Kept |
+|---|---|---|---|---|
+| Log-PSD logistic regression | channels 22-26, Welch segment 256, absolute log-power, C = 1 (grid 0.001-30) | 54.8 | 64.7 | as an ensemble candidate |
+| Log-PSD gradient boosting | channels 22-26, segment 1024, relative log-power, learning rate 0.05, 15 leaves, 400 iterations | 49.8 | 60.6 | no: below every CNN (V14) |
+| WaveNet + log-PSD branch, seed 42 | segment 256, late fusion | 61.9 | 68.2 | no: -6.0 against the baseline-v1 WaveNet (67.9) |
+| InceptionTime (channel 22) + log-PSD branch, seed 42 | segment 256 | 54.1 | 61.8 | no: -0.8 against 54.9 |
+| InceptionTime (channels 22-26) + log-PSD branch | segment 256, three seeds: 58.6 / 61.1 / 58.2 | 59.3 | 65.7 | yes: +3.7 on seed 42, as an ensemble candidate |
+
+Raw rows: `docs/results/v2/psd_lr_screen.json`, `docs/results/v2/psd_hgb_screen.json`, `docs/results/v2/*_s42.json`.
+
+Observations:
+
+1. Spectral features on their own are a reasonable classifier (54.8 % validation window accuracy, between InceptionTime and WaveNet), and five channels matter even more than for the CNNs: the relative spectra across the reference sensors carry mode-shape information a single sensor cannot.
+2. Fusing the spectrum into WaveNet made it fit the training setups almost perfectly (99.7 %) and generalise worse to setup 7. WaveNet already learns frequency content from the raw signal, so the extra branch mostly added capacity to memorise setup-specific spectra.
+3. InceptionTime benefited from the spectral branch only when it also saw all five channels. On its own that is a gain of about 4 points of validation window accuracy.
+4. Gradient boosting on log-PSD was 5 points below logistic regression. With 5100 training windows and up to 1500 features, the linear model generalised better across setups.
+
+## Step 3: seed averaging and ensembles (validation, %)
+
+Each model's probabilities are averaged over its three seeds after temperature scaling fitted on setup 7.
+
+| Model | Single seed, mean | Seeds averaged |
+|---|---|---|
+| WaveNet (channels 22-26) | 67.3 window / 76.9 recording | 72.2 / 80.0 |
+| InceptionTime (channel 22) | 55.0 / 67.8 | 56.6 / 71.2 |
+| MiniRocket (channels 22-26) | 37.5 / 46.5 | 37.8 / 46.5 |
+| InceptionTime + log-PSD (channels 22-26) | 59.3 / 65.7 | 62.6 / 67.6 |
+| Log-PSD logistic regression | 54.8 / 64.7 | deterministic |
+
+| Validation-weighted ensemble | Val window | Val recording |
+|---|---|---|
+| **WaveNet + InceptionTime + MiniRocket (chosen)** | **72.6** | **82.9** |
+| + log-PSD logistic regression | 73.4 | 82.4 |
+| WaveNet + spectral InceptionTime + MiniRocket | 72.1 | 78.8 |
+| WaveNet + spectral InceptionTime + MiniRocket + log-PSD logistic regression | 71.5 | 75.3 |
+| baseline-v1 deployed ensemble (single seeds, mean) | 67.1 | 78.6 |
+
+Selection used validation recording accuracy (V7). The chosen ensemble clears the pre-registered bar (V8) of +1 point over baseline-v1. Adding the spectral models raised validation window accuracy slightly in one case but lowered recording accuracy, so they are not in the final ensemble: the improvement of v2 comes from averaging seeds, which mainly helps WaveNet, the model with the largest seed-to-seed spread.
+
+## Steps 4-5: refit and hierarchy
+
+The chosen ensemble was refitted on setups 1-7 with frozen hyperparameters (WaveNet stops at epoch 36, InceptionTime at 62, MiniRocket alpha 3162; temperatures and weights from setup 7). For the hierarchy, four combinations of WaveNet and log-PSD logistic regression for Stage 1 and the specialists were compared on setup 7; the all-WaveNet hierarchy won (72.9 % end-to-end validation recording accuracy, against 66.5 % at best for any combination using log-PSD) and was refitted the same way (V13). Test results for both, and the comparison with baseline-v1 on every metric, are in [`docs/results/v2_comparison.md`](results/v2_comparison.md).

@@ -1,6 +1,5 @@
 {
-  "version": "2026-11-30",
-  "seed": 42,
+  "version": "accuracy-v2 2026-11-30",
   "preprocessing": {
     "fs": 100.0,
     "band": [
@@ -13,7 +12,7 @@
   },
   "models": {
     "wavenet": {
-      "file": "wavenet.onnx",
+      "name": "WaveNet",
       "type": "onnx",
       "channels": [
         22,
@@ -22,24 +21,38 @@
         25,
         26
       ],
-      "n_classes": 17,
-      "source_run": "final/wavenet_s42",
-      "name": "WaveNet",
-      "temperature": 2.655763344153204
+      "files": [
+        "wavenet_s42.onnx",
+        "wavenet_s1.onnx",
+        "wavenet_s2.onnx"
+      ],
+      "source_runs": [
+        "v2/refit/wavenet_s42",
+        "v2/refit/wavenet_s1",
+        "v2/refit/wavenet_s2"
+      ],
+      "temperature": 0.8645046948905349
     },
     "inceptiontime": {
-      "file": "inceptiontime.onnx",
+      "name": "InceptionTime",
       "type": "onnx",
       "channels": [
         22
       ],
-      "n_classes": 17,
-      "source_run": "final/inceptiontime_s42",
-      "name": "InceptionTime",
-      "temperature": 1.5604337802360013
+      "files": [
+        "inceptiontime_s42.onnx",
+        "inceptiontime_s1.onnx",
+        "inceptiontime_s2.onnx"
+      ],
+      "source_runs": [
+        "v2/refit/inceptiontime_s42",
+        "v2/refit/inceptiontime_s1",
+        "v2/refit/inceptiontime_s2"
+      ],
+      "temperature": 0.8861528694344736
     },
     "minirocket": {
-      "file": "minirocket.npz",
+      "name": "MiniRocket",
       "type": "minirocket",
       "channels": [
         22,
@@ -48,30 +61,36 @@
         25,
         26
       ],
-      "n_classes": 17,
-      "source_run": "final/minirocket_s42",
-      "name": "MiniRocket",
-      "temperature": 0.5755111287094268
+      "files": [
+        "minirocket_s42.npz",
+        "minirocket_s1.npz",
+        "minirocket_s2.npz"
+      ],
+      "source_runs": [
+        "v2/refit/minirocket_s42",
+        "v2/refit/minirocket_s1",
+        "v2/refit/minirocket_s2"
+      ],
+      "temperature": 0.20497763081775733
     }
   },
   "ensemble": {
-    "method": "val_weighted_average",
-    "label": "Validation-weighted average ensemble",
+    "method": "seed_averaged_val_weighted",
+    "label": "Seed-averaged validation-weighted ensemble",
     "order": [
       "wavenet",
       "inceptiontime",
       "minirocket"
     ],
-    "file": "stacking.npz",
     "weights": {
-      "wavenet": 0.42395297575312274,
-      "inceptiontime": 0.34313005143277003,
-      "minirocket": 0.23291697281410728
+      "wavenet": 0.7223529411764706,
+      "inceptiontime": 0.5658823529411765,
+      "minirocket": 0.3776470588235294
     }
   },
   "hierarchy": {
     "stage1": {
-      "file": "hier_stage1.onnx",
+      "name": "WaveNet",
       "type": "onnx",
       "channels": [
         22,
@@ -80,12 +99,20 @@
         25,
         26
       ],
-      "n_classes": 5,
-      "source_run": "hier/wavenet_group_s42"
+      "files": [
+        "hier_stage1_s42.onnx",
+        "hier_stage1_s1.onnx",
+        "hier_stage1_s2.onnx"
+      ],
+      "source_runs": [
+        "v2/hier_refit/wavenet_group_s42",
+        "v2/hier_refit/wavenet_group_s1",
+        "v2/hier_refit/wavenet_group_s2"
+      ]
     },
     "specialists": {
       "Healthy": {
-        "file": "hier_healthy.onnx",
+        "name": "WaveNet",
         "type": "onnx",
         "channels": [
           22,
@@ -94,8 +121,16 @@
           25,
           26
         ],
-        "n_classes": 3,
-        "source_run": "hier/wavenet_Healthy_s42",
+        "files": [
+          "hier_healthy_s42.onnx",
+          "hier_healthy_s1.onnx",
+          "hier_healthy_s2.onnx"
+        ],
+        "source_runs": [
+          "v2/hier_refit/wavenet_Healthy_s42",
+          "v2/hier_refit/wavenet_Healthy_s1",
+          "v2/hier_refit/wavenet_Healthy_s2"
+        ],
         "members": [
           0,
           1,
@@ -103,7 +138,7 @@
         ]
       },
       "Settlement": {
-        "file": "hier_settlement.onnx",
+        "name": "WaveNet",
         "type": "onnx",
         "channels": [
           22,
@@ -112,8 +147,16 @@
           25,
           26
         ],
-        "n_classes": 4,
-        "source_run": "hier/wavenet_Settlement_s42",
+        "files": [
+          "hier_settlement_s42.onnx",
+          "hier_settlement_s1.onnx",
+          "hier_settlement_s2.onnx"
+        ],
+        "source_runs": [
+          "v2/hier_refit/wavenet_Settlement_s42",
+          "v2/hier_refit/wavenet_Settlement_s1",
+          "v2/hier_refit/wavenet_Settlement_s2"
+        ],
         "members": [
           2,
           3,
@@ -122,7 +165,7 @@
         ]
       },
       "Foundation": {
-        "file": "hier_foundation.onnx",
+        "name": "WaveNet",
         "type": "onnx",
         "channels": [
           22,
@@ -131,15 +174,23 @@
           25,
           26
         ],
-        "n_classes": 2,
-        "source_run": "hier/wavenet_Foundation_s42",
+        "files": [
+          "hier_foundation_s42.onnx",
+          "hier_foundation_s1.onnx",
+          "hier_foundation_s2.onnx"
+        ],
+        "source_runs": [
+          "v2/hier_refit/wavenet_Foundation_s42",
+          "v2/hier_refit/wavenet_Foundation_s1",
+          "v2/hier_refit/wavenet_Foundation_s2"
+        ],
         "members": [
           6,
           10
         ]
       },
       "Hinge": {
-        "file": "hier_hinge.onnx",
+        "name": "WaveNet",
         "type": "onnx",
         "channels": [
           22,
@@ -148,8 +199,16 @@
           25,
           26
         ],
-        "n_classes": 3,
-        "source_run": "hier/wavenet_Hinge_s42",
+        "files": [
+          "hier_hinge_s42.onnx",
+          "hier_hinge_s1.onnx",
+          "hier_hinge_s2.onnx"
+        ],
+        "source_runs": [
+          "v2/hier_refit/wavenet_Hinge_s42",
+          "v2/hier_refit/wavenet_Hinge_s1",
+          "v2/hier_refit/wavenet_Hinge_s2"
+        ],
         "members": [
           8,
           9,
@@ -157,7 +216,7 @@
         ]
       },
       "Tendon": {
-        "file": "hier_tendon.onnx",
+        "name": "WaveNet",
         "type": "onnx",
         "channels": [
           22,
@@ -166,8 +225,16 @@
           25,
           26
         ],
-        "n_classes": 5,
-        "source_run": "hier/wavenet_Tendon_s42",
+        "files": [
+          "hier_tendon_s42.onnx",
+          "hier_tendon_s1.onnx",
+          "hier_tendon_s2.onnx"
+        ],
+        "source_runs": [
+          "v2/hier_refit/wavenet_Tendon_s42",
+          "v2/hier_refit/wavenet_Tendon_s1",
+          "v2/hier_refit/wavenet_Tendon_s2"
+        ],
         "members": [
           12,
           13,
@@ -177,6 +244,14 @@
         ]
       }
     }
+  },
+  "fallback": {
+    "model": "inceptiontime",
+    "channels": [
+      22
+    ],
+    "label": "Single-sensor mode: seed-averaged InceptionTime (channel 22)",
+    "note": "Only channel 22 was found, so the reduced single-sensor mode was used: the ensemble's channel-22 InceptionTime alone, without WaveNet, MiniRocket or the hierarchical classifier. Upload channels 22-26 for the full model."
   },
   "samples": {
     "file": "samples.npz",

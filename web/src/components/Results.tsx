@@ -53,7 +53,7 @@ function Hero({ r }: { r: Prediction }) {
           {r.agreement.models_agreeing}
           <span className="text-faint">/{r.agreement.models_total}</span>
         </Big>
-        <Note>base models pick the same scenario{r.agreement.hierarchy_agrees ? '; the hierarchical classifier agrees' : '; the hierarchical classifier differs'}</Note>
+        <Note>base model{r.agreement.models_total > 1 ? 's pick' : ' picks'} the same scenario{r.agreement.hierarchy_agrees === null ? '; single-sensor mode' : r.agreement.hierarchy_agrees ? '; the hierarchical classifier agrees' : '; the hierarchical classifier differs'}</Note>
       </div>
     </Card>
   )
@@ -108,12 +108,19 @@ function Severity({ r, tiers }: { r: Prediction; tiers: Tier[] }) {
 
 function Hierarchy({ r }: { r: Prediction }) {
   const h = r.hierarchy
+  if (!h)
+    return (
+      <Card>
+        <Label>Hierarchical classifier</Label>
+        <p className="mt-3 text-base text-ink-2">Not available in single-sensor mode. The hierarchical classifier needs the five reference sensors, channels 22 to 26.</p>
+      </Card>
+    )
   const groups = GROUP_ORDER.map((g) => [g, h.group.probabilities[g] ?? 0] as const)
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-3">
         <Label>Hierarchical classifier</Label>
-        <Verdict ok={r.agreement.hierarchy_agrees} yes="Agrees with the ensemble" no="Differs from the ensemble" />
+        <Verdict ok={!!r.agreement.hierarchy_agrees} yes="Agrees with the ensemble" no="Differs from the ensemble" />
       </div>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div>
@@ -190,6 +197,7 @@ function Agreement({ r }: { r: Prediction }) {
                 </td>
               </tr>
             ))}
+            {r.hierarchy && (
             <tr>
               <td className="py-3 pr-3 font-semibold text-ink">Hierarchical</td>
               <td className="py-3 pr-3 text-ink-2">{r.hierarchy.scenario.name}</td>
@@ -199,6 +207,7 @@ function Agreement({ r }: { r: Prediction }) {
                 {r.agreement.hierarchy_agrees ? <Verdict ok yes="Agrees" no="" /> : r.agreement.hierarchy_group_agrees ? <Pill>Same group, other stage</Pill> : <Verdict ok={false} yes="" no="Disagrees" />}
               </td>
             </tr>
+            )}
           </tbody>
         </table>
       </div>

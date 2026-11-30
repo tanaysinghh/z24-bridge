@@ -26,6 +26,7 @@ from data import (
     scenario_names,
     split_counts,
     taxonomy,
+    v2_comparison,
 )
 
 st.set_page_config(page_title="VibraDiagnose", page_icon="🌉", layout="wide", initial_sidebar_state="collapsed")
@@ -227,8 +228,15 @@ def headline(final, ens, hier, rul):
     }
 
 
-def render_overview(final, ens, hier, rul, chance):
+def render_overview(final, ens, hier, rul, chance, v2=None):
     h = headline(final, ens, hier, rul)
+    if v2:
+        t, hv = v2["v2"]["flat"]["test_refit"], v2["v2"]["hierarchy"]["test_refit"]
+        h["best"] = {"name": "seed-averaged ensemble", "test_segment_acc": [100 * t["segment_acc"], 0.0]}
+        h["stage1"] = [100 * hv["stage1"]["segment_acc"], 0.0]
+        h["primary_test"] = [100 * t["segment_acc"], 0.0]
+        h["primary_label"] = "Seed-averaged validation-weighted ensemble"
+        h["rho"] = [v2["v2"]["rul"]["test_refit"]["spearman_rho"], 0.0]
     html('<div class="vd-hero">VibraDiagnose</div>')
     html('<div class="vd-lede">Identifying structural damage on the Z24 Bridge from its fixed reference accelerometers, then estimating damage severity, a model-based remaining useful life and the maintenance action.</div>')
     html(f'<div class="vd-actions">{link_button(WEB_APP_URL, "Open the web app")}{link_button(REPO_URL, "Source code")}</div>')
@@ -241,7 +249,7 @@ def render_overview(final, ens, hier, rul, chance):
     subheading("At a glance")
     cols = [
         ("Models", "WaveNet, InceptionTime, MiniRocket", "Improved with multi-sensor input and tuned on validation only, three seeds each."),
-        ("Combined", METHOD_NAMES.get(h["primary"], "Ensemble"), f"{h['primary_test'][0]:.1f}% per recording on held-out setups." if h["primary_test"] else "Stacked on out-of-fold predictions."),
+        ("Combined", h.get("primary_label") or METHOD_NAMES.get(h["primary"], "Ensemble"), f"{h['primary_test'][0]:.1f}% per recording on held-out setups." if h["primary_test"] else "Stacked on out-of-fold predictions."),
         ("Prognosis", "Severity index and remaining life", f"Predicted severity follows the defined ordering with Spearman ρ = {h['rho'][0]:.2f} on test data." if h["rho"] else "Model-based, with 90% intervals."),
     ]
     html('<div class="vd-grid vd-3">' + "".join(f'<div class="vd-col"><div class="k">{k}</div><div class="t">{t}</div><div class="d">{d}</div></div>' for k, t, d in cols) + "</div>")
@@ -461,6 +469,54 @@ def render_hierarchical(hier, ens):
     html(f'<div class="vd-caption">{hier["comparison_text"]}</div>')
 
 
+def render_v2(cmp, chance):
+    heading("Accuracy push: baseline-v1 versus accuracy-v2", "Every choice made on validation setup 7; the final models were refitted on setups 1-7 and evaluated once on test setups 8-9.")
+    if not cmp:
+        return missing("v2/comparison")
+    b, v = cmp["baseline_v1"], cmp["v2"]
+    bf, vt, vh = b["flat"], v["flat"]["test_refit"], v["hierarchy"]["test_refit"]
+    html(
+        '<div class="vd-grid vd-4">'
+        + stat(f"{100 * vt['segment_acc']:.1f}%", "v2 ensemble · per recording", f"baseline-v1 {100 * bf['test']['segment_acc'][0]:.1f}%", highlight=True)
+        + stat(f"{100 * vt['window_acc']:.1f}%", "v2 ensemble · per window", f"baseline-v1 {100 * bf['test']['window_acc'][0]:.1f}%")
+        + stat(f"{100 * vh['stage1']['segment_acc']:.1f}%", "Damage group · Stage 1", f"baseline-v1 {b['hierarchy']['stage1_segment_acc']['test'][0]:.1f}%")
+        + stat(f"{100 * vt['adjacent_segment_acc']:.1f}%", "Within adjacent severity", "Relaxed metric, not 17-class")
+        + "</div>"
+    )
+    rows = [
+        ("17 classes, per 60 s recording", bf["test"]["segment_acc"][0], vt["segment_acc"], v["flat"]["test_setups_1_6"]["segment_acc"]),
+        ("17 classes, per 20 s window", bf["test"]["window_acc"][0], vt["window_acc"], v["flat"]["test_setups_1_6"]["window_acc"]),
+        ("Damage group from flat ensemble, per recording", bf["test"]["group_segment_acc"][0], vt["group_segment_acc"], v["flat"]["test_setups_1_6"]["group_segment_acc"]),
+        ("Relaxed: within adjacent severity, per recording", bf["test"]["adjacent_segment_acc"][0], vt["adjacent_segment_acc"], v["flat"]["test_setups_1_6"]["adjacent_segment_acc"]),
+        ("Hierarchical Stage 1, per recording", b["hierarchy"]["stage1_segment_acc"]["test"][0] / 100, vh["stage1"]["segment_acc"], v["hierarchy"]["test_setups_1_6"]["stage1"]["segment_acc"]),
+        ("Hierarchical end to end, per recording", b["hierarchy"]["end_to_end_segment_acc"]["test"][0] / 100, vh["end_to_end"]["segment_acc"], v["hierarchy"]["test_setups_1_6"]["end_to_end"]["segment_acc"]),
+    ]
+    body = "".join(f"<tr><td>{n}</td><td>{100 * a:.1f}%</td><td><b>{100 * c:.1f}%</b></td><td>{100 * d:.1f}%</td></tr>" for n, a, c, d in rows)
+    subheading("Test setups 8-9")
+    html('<table class="vd-table"><thead><tr><th>Metric</th><th>baseline-v1</th><th>v2, refit on setups 1-7</th><th>v2, setups 1-6 only</th></tr></thead><tbody>' + body + "</tbody></table>")
+    html('<div class="vd-caption">baseline-v1 values are means over three single-seed models. v2 averages the three seeds inside each model. The setups 1-6 column shows how much of the change comes from adding setup 7 to training.</div>')
+    names = SHORT_NAMES
+    fig = go.Figure()
+    fig.add_bar(x=names, y=[100 * r for r in bf["test"]["recall_segment_seed42"]], name="baseline-v1 (seed 42)", marker=dict(color=FAINT, cornerradius=3))
+    fig.add_bar(x=names, y=[100 * r for r in vt["recall_segment"]], name="accuracy-v2", marker=dict(color=ACCENT, cornerradius=3))
+    base_layout(fig, 420, barmode="group")
+    fig.update_yaxes(range=[0, 105], ticksuffix="%")
+    subheading("Test recall per scenario, per recording")
+    show(fig)
+    cm = vt["confusion_segment"]
+    heat = go.Figure(go.Heatmap(z=cm, x=names, y=names, colorscale=[[0, SURFACE], [1, ACCENT]], showscale=False, text=[[str(x) if x else "" for x in row] for row in cm], texttemplate="%{text}", hovertemplate="true %{y}<br>predicted %{x}<br>%{z} recordings<extra></extra>"))
+    base_layout(heat, 560)
+    heat.update_yaxes(autorange="reversed", title="True scenario")
+    heat.update_xaxes(title="Predicted scenario", tickangle=-45)
+    subheading("Test confusion matrix, accuracy-v2, per recording")
+    show(heat)
+    sm = v["screened_members"]
+    lines = "".join(f"<li><b>{d['name']}</b>: {100 * d['val']['window_acc']:.1f}% validation window accuracy{' (in the ensemble)' if m in v['members'] else ''}</li>" for m, d in sm.items())
+    subheading("Screened on validation")
+    html(f'<div class="vd-list" style="--c:{ACCENT}"><ul>{lines}</ul></div>')
+    html('<div class="vd-caption">Spectral (Welch log-PSD) features helped InceptionTime on its own but lowered validation accuracy inside the ensemble, so the final ensemble keeps the three original architectures, each averaged over three seeds. Seed averaging raised validation accuracy, but on test the gain comes from refitting on setups 1-7: trained on setups 1-6 only, v2 scores below baseline-v1 (third column of the table). Full decision log in docs/decisions.md.</div>')
+
+
 def render_rul(rul):
     heading("Severity and remaining useful life", "A documented Damage Severity Index per scenario, turned into a remaining-life distribution by a degradation model.")
     if not rul:
@@ -521,7 +577,7 @@ def render_decisions():
     html('<div class="vd-grid vd-2">' + "".join(f'<div class="vd-card"><div class="num">{n}</div><div class="t">{t}</div><div class="d">{d}</div><span class="vd-pill">{p}</span></div>' for n, t, d, p in cards) + "</div>")
 
 
-def render_complete(final, ens, hier, rul):
+def render_complete(final, ens, hier, rul, v2=None):
     h = headline(final, ens, hier, rul)
     heading("Project complete", "Every planned phase has been delivered.")
     done = [
@@ -531,6 +587,7 @@ def render_complete(final, ens, hier, rul):
         ("Hierarchical classifier", f"Damage group right for {h['stage1'][0]:.1f}% of test recordings" if h["stage1"] else "Group, then scenario"),
         ("Severity and RUL", f"Severity ordering ρ = {h['rho'][0]:.2f}; model-based RUL with 90% intervals" if h["rho"] else "Model-based RUL"),
         ("Web application", "FastAPI + React app with uploads, built-in test recordings and full diagnosis"),
+        ("Accuracy push", f"Seed-averaged ensemble refitted on setups 1-7: {100 * v2['v2']['flat']['test_refit']['segment_acc']:.1f}% per test recording" if v2 else "Validation-only selection, refit, single test run"),
     ]
     html('<div class="vd-done">' + "".join(f'<div class="vd-done-item"><div class="s">Done</div><div class="t">{t}</div><div class="d">{d}</div></div>' for t, d in done) + "</div>")
     html(f'<div class="vd-actions" style="margin-top:2rem">{link_button(WEB_APP_URL, "Open the web app")}{link_button(API_DOCS_URL, "API documentation")}</div>')
@@ -558,16 +615,17 @@ def render_team(members):
 def main():
     html(CSS)
     final, ens, hier, rul = final_models(), ensemble(), hierarchical(), rul_results()
+    v2 = v2_comparison()
     names = scenario_names()
     chance = chance_level()
     members = json.loads(TEAM_FILE.read_text(encoding="utf-8")) if TEAM_FILE.exists() else []
     html(f'<div class="vd-brand"><b>VibraDiagnose</b> &nbsp;·&nbsp; Z24 Bridge structural health monitoring &nbsp;·&nbsp; <a href="{WEB_APP_URL}" target="_blank" rel="noreferrer">Web app &#8599;</a></div>')
-    labels = ["Overview", "Dataset", "Pipeline", "Base models", "Ensemble", "Hierarchical", "Severity & RUL", "Decisions", "Project complete"]
+    labels = ["Overview", "Dataset", "Pipeline", "Base models", "Ensemble", "Hierarchical", "Accuracy v2", "Severity & RUL", "Decisions", "Project complete"]
     if members:
         labels.append("Team")
     tabs = st.tabs(labels)
     with tabs[0]:
-        render_overview(final, ens, hier, rul, chance)
+        render_overview(final, ens, hier, rul, chance, v2)
     with tabs[1]:
         render_dataset(names)
     with tabs[2]:
@@ -579,13 +637,15 @@ def main():
     with tabs[5]:
         render_hierarchical(hier, ens)
     with tabs[6]:
-        render_rul(rul)
+        render_v2(v2, chance)
     with tabs[7]:
-        render_decisions()
+        render_rul(rul)
     with tabs[8]:
-        render_complete(final, ens, hier, rul)
+        render_decisions()
+    with tabs[9]:
+        render_complete(final, ens, hier, rul, v2)
     if members:
-        with tabs[9]:
+        with tabs[10]:
             render_team(members)
 
 

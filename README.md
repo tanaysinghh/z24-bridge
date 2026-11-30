@@ -10,9 +10,16 @@ AI-assisted structural health monitoring of the Z24 bridge (KU Leuven Progressiv
 
 ## Results
 
-RESULTS_TABLE
+| Metric, test setups 8-9 | baseline-v1 | **accuracy-v2 (deployed)** |
+|---|---|---|
+| 17 classes, per 60 s recording | 47.6 +- 2.6 % | **54.7 %** |
+| 17 classes, per 20 s window | 38.9 +- 1.4 % | **48.9 %** |
+| Damage group, hierarchical Stage 1 (5 classes) | 52.4 +- 2.1 % | 66.2 % |
+| Hierarchical end to end, 17 classes | 28.6 +- 2.4 % | 43.5 % |
+| Relaxed: within adjacent severity (not 17-class accuracy) | 56.6 +- 3.3 % | 65.6 % |
+| Severity ordering, Spearman rho (predicted vs defined DSI) | 0.66 | 0.86 |
 
-Every number is on **test setups 8-9, which were never used to tune, select, calibrate or fit anything**, averaged over three seeds. Chance is 5.9% for 17 classes and 20% for 5 groups. The full table of every model and method is in [`docs/final_results.md`](docs/final_results.md), headline figures for slides in [`docs/presentation_numbers.md`](docs/presentation_numbers.md).
+Every number is on **test setups 8-9, which were never used to tune, select, calibrate or fit anything**. baseline-v1 (git tag `baseline-v1`) is the mean +- std of three single-seed ensembles trained on setups 1-6. accuracy-v2 averages the three seeds inside each model, was chosen on validation setup 7 only and was refitted on setups 1-7 with frozen settings before one test evaluation. Its test gain comes from the extra training setup: trained on setups 1-6 only, the same ensemble scores below baseline-v1 on test, so seed averaging helped on validation only. New features did not help either: Welch log-PSD classifiers and spectral CNN branches were tested and did not improve the ensemble on validation (`docs/experiments.md`, `docs/results/v2_comparison.md`). Chance is 5.9% for 17 classes and 20% for 5 groups. The full table of every model and method is in [`docs/final_results.md`](docs/final_results.md), headline figures for slides in [`docs/presentation_numbers.md`](docs/presentation_numbers.md).
 
 ## Architecture
 
@@ -22,7 +29,7 @@ flowchart LR
     B --> C1[WaveNet]
     B --> C2[InceptionTime]
     B --> C3[MiniRocket]
-    C1 & C2 & C3 --> D["Flat ensemble<br/>average, weighted average or stacking,<br/>chosen on validation setup 7"]
+    C1 & C2 & C3 --> D["Validation-weighted ensemble<br/>each model averaged over 3 seeds,<br/>refitted on setups 1-7"]
     B --> H1["Hierarchical Stage 1<br/>damage group"]
     H1 --> H2["Stage 2 specialist<br/>exact scenario"]
     D --> E["17-class probabilities"]
@@ -35,7 +42,7 @@ flowchart LR
 flowchart LR
     U[Browser] --> W["React + Vite + Tailwind<br/>Vercel static site"]
     W -->|"HTTPS, CORS"| API["FastAPI on Render<br/>onnxruntime + numpy"]
-    API --> ART["deploy/artifacts<br/>8 ONNX networks, MiniRocket weights,<br/>ensemble weights, 34 test samples"]
+    API --> ART["deploy/artifacts<br/>24 ONNX networks, 3 MiniRocket models,<br/>ensemble weights, 34 test samples"]
     S["Streamlit dashboard"] --> R["docs/results/*.json"]
 ```
 
@@ -89,6 +96,19 @@ python -m src.hierarchy.evaluate
 python -m src.rul_evaluate
 python -m src.export.build_artifacts
 python -m src.export.deployment_check
+
+python -m src.train.spectral_classifiers --kind lr --screen
+python -m src.train.spectral_classifiers --kind hgb --screen
+bash scripts/run_sequential.sh scripts/v2_screen.txt scripts/v2_seeds.txt
+python -m src.ensemble.v2 select
+python -m src.hierarchy.v2 select
+bash scripts/run_sequential.sh scripts/v2_refit.txt scripts/v2_hier_refit.txt
+python -m src.ensemble.v2 final
+python -m src.hierarchy.v2 final
+python -m src.ensemble.v2 baseline
+python -m src.train.v2_report
+python -m src.export.build_artifacts
+python -m src.export.deployment_check
 ```
 
 `scripts/final.txt` holds the final base models (3 seeds, test evaluated), the out-of-fold models for stacking and the hierarchical models. The Review 2 scripts (`python -m src.train.train_wavenet` and so on, single channel) still work and are the documented baseline.
@@ -119,7 +139,7 @@ The frontend reads the API URL from `VITE_API_URL` (default `http://localhost:80
 | POST | `/api/predict` | Multipart upload: `file` (.npy, .csv or .mat, max 10 MB) and optional `fs` in Hz |
 | GET | `/api/metrics` | Final metrics copied from `docs/results` |
 
-Uploads must contain the five Z24 reference sensors (channels 22-26, in that order) or all 27 channels, as rows or columns, at least 20 s long and at most 600 s. A CSV may start with a time column, from which the sampling rate is inferred; other rates are resampled to 100 Hz. Invalid input returns HTTP 422 with a readable `detail` and a machine-readable `code` (`unsupported_type`, `too_short`, `bad_channels`, `non_finite`, ...).
+Uploads should contain the five Z24 reference sensors (channels 22-26, in that order) or all 27 channels. A file with only channel 22 runs a reduced single-sensor mode (the ensemble's channel-22 InceptionTime alone, no hierarchy; the response has `"mode": "single"` and a warning). Signals go as rows or columns, at least 20 s long and at most 600 s. A CSV may start with a time column, from which the sampling rate is inferred; other rates are resampled to 100 Hz. Invalid input returns HTTP 422 with a readable `detail` and a machine-readable `code` (`unsupported_type`, `too_short`, `bad_channels`, `non_finite`, ...).
 
 A prediction returns the ensemble class probabilities, each base model's vote and whether it agrees, the hierarchical result (group, then scenario), the DSI with its 90% interval, the RUL median and 90% interval, the severity tier and recommended action, per-window decisions, the band-passed signal and its spectrum.
 
@@ -138,10 +158,13 @@ The Vercel web project and the Render service are linked to this repository and 
 - **Remaining useful life is not validated.** Z24 has no lifespan ground truth. RUL is a model-based prognostic estimate from the defined severity ordering and an assumed degradation law (`docs/rul_method.md`). Only the ordering of the predicted severity index is validated.
 - **Validation did not always predict test.** Multi-sensor input and a higher learning rate raised WaveNet's validation accuracy clearly, but the final multi-sensor WaveNet scores below the Review 2 single-sensor WaveNet on the test setups. The configuration was fixed before the test run and was not changed afterwards (`docs/decisions.md`, E9); both numbers are reported.
 - **Stacking underperformed simple averaging.** The logistic-regression meta-learner, fitted on out-of-fold predictions, was worse than averaging on validation and on test, A plausible reason: the out-of-fold models trained without setups 5-6 were much weaker than the other folds (WaveNet 33% vs 65-68% validation window accuracy), so the meta-learner learned its weights from unrepresentative predictions. It is reported, not deployed.
+- **The hierarchy does not beat the flat ensemble.** Its dedicated Stage 1 is less accurate on the test setups than the damage group implied by the flat ensemble, and a wrong Stage 1 decision cannot be repaired by Stage 2. The Tendon specialist (5 neighbouring stages of anchor and tendon damage) is the weakest part. The app shows the hierarchical result next to the flat ensemble and says when they disagree.
 - **One bridge, few setups.** All data come from a single structure. Validation is a single setup and test two setups, so differences of a few points are within noise.
 - **Known confusions.** Neighbouring stages of the same damage type (2 vs 4 ruptured tendons, 2 vs 4 failed anchor heads, 12 vs 24 m² spalling) are often confused, and the first reference measurement is frequently predicted as late tendon damage, most likely because of temperature effects that are not compensated.
 - **Inferred metadata.** The mirror of the dataset has no channel locations or scenario names; both were inferred and are documented in `docs/dataset.md`.
-- **Reference sensors required.** The deployed models need the five fixed reference sensors 22-26 of the Z24 layout. The single-sensor pipeline from Review 2 remains in the repository as the baseline.
+- **Reference sensors required.** The full model needs the five fixed reference sensors 22-26 of the Z24 layout. Channel 22 alone runs the single-sensor fallback, which is less accurate (its test score is in `docs/results/v2_comparison.md`).
+- **Slow first request.** The free Render instance sleeps when idle loads 27 networks (24 ONNX, 3 MiniRocket) and runs 15 of them per request on a small CPU share, so a diagnosis takes several seconds and the first one after a pause can take about a minute.
+- **Validation is one setup.** All v2 choices rest on setup 7 alone, and its scores use weights fitted on it, so validation figures are optimistic; only the test columns are a fair estimate.
 
 ## Documentation
 
@@ -151,6 +174,7 @@ The Vercel web project and the Render service are linked to this repository and 
 | [`docs/experiments.md`](docs/experiments.md) | Part 1 experiment log |
 | [`docs/final_results.md`](docs/final_results.md) | Consolidated results of every model and method |
 | [`docs/presentation_numbers.md`](docs/presentation_numbers.md) | Final headline numbers |
+| [`docs/results/v2_comparison.md`](docs/results/v2_comparison.md) | baseline-v1 versus accuracy-v2 on every metric, per-class recall, confusion matrix |
 | [`docs/rul_method.md`](docs/rul_method.md) | DSI, RUL model, tiers, validation and limitations |
 | [`docs/decisions.md`](docs/decisions.md) | Decisions taken during the final phase |
 | [`docs/results_review2.md`](docs/results_review2.md) | Review 2 baseline results |

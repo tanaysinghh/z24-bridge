@@ -6,6 +6,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from src.models.spectral import SpectralFusion
 from src.preprocessing.pipeline import load_processed
 from src.taxonomy import CLASS_TO_GROUP_INDEX, GROUP_MEMBERS, GROUP_NAMES, setup_of_segment
 from src.train.common import (
@@ -135,6 +136,10 @@ def parse_args(model_name, default_args):
     parser.add_argument("--task", default="flat")
     parser.add_argument("--train-setups", type=int, nargs="+", default=None)
     parser.add_argument("--eval-test", action="store_true")
+    parser.add_argument("--spectral", action="store_true")
+    parser.add_argument("--nperseg", type=int, default=512)
+    parser.add_argument("--train-on-val", action="store_true")
+    parser.add_argument("--stop-epoch", type=int, default=None)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--run-name", default=model_name)
     return parser.parse_args()
@@ -151,16 +156,23 @@ def train(model_name, build_model, default_args):
 
     train_setups = args.train_setups or [1, 2, 3, 4, 5, 6]
     held_setups = [s for s in [1, 2, 3, 4, 5, 6] if s not in train_setups]
-    splits = {
-        "train": subset_split(data, "train", classes, mapping, train_setups),
-        "val": subset_split(data, "val", classes, mapping),
-    }
+    splits = {"train": subset_split(data, "train", classes, mapping, train_setups)}
+    if args.train_on_val:
+        extra = subset_split(data, "val", classes, mapping)
+        for key in ("segments", "segment_y", "segment_id"):
+            splits["train"][key] = np.concatenate([splits["train"][key], extra[key]])
+        train_setups = train_setups + [7]
+    else:
+        splits["val"] = subset_split(data, "val", classes, mapping)
     if args.eval_test:
         splits["test"] = subset_split(data, "test", classes, mapping)
     if held_setups:
         splits["oof"] = subset_split(data, "train", classes, mapping, held_setups)
 
-    model = build_model(in_channels, n_classes, args).to(device)
+    model = build_model(in_channels, n_classes, args)
+    if args.spectral:
+        model = SpectralFusion(model, in_channels, n_classes, args.nperseg)
+    model = model.to(device)
     n_params = count_parameters(model)
     print(f"{model_name}: {n_params:,} trainable parameters on {device}, {in_channels} channels, {n_classes} classes, task {args.task}")
 
@@ -207,17 +219,18 @@ def train(model_name, build_model, default_args):
                 total_loss += loss.item() * len(yb)
                 total_correct += (logits.argmax(1) == yb).sum().item()
                 total_n += len(yb)
-            _, val = evaluate_subset(model, splits["val"], device, n_classes)
-            row = {
-                "epoch": epoch,
-                "train_loss": total_loss / total_n,
-                "train_crop_acc": total_correct / total_n,
-                "val_window_acc": val["window_acc"],
-                "val_segment_acc": val["segment_acc"],
-            }
+            row = {"epoch": epoch, "train_loss": total_loss / total_n, "train_crop_acc": total_correct / total_n}
+            if args.stop_epoch is None:
+                _, val = evaluate_subset(model, splits["val"], device, n_classes)
+                row["val_window_acc"], row["val_segment_acc"] = val["window_acc"], val["segment_acc"]
             history.append(row)
             print(json.dumps(row), flush=True)
-            if val["window_acc"] > best_val:
+            if args.stop_epoch is not None:
+                if epoch == args.stop_epoch:
+                    best_epoch = epoch
+                    torch.save({"model_state": model.state_dict(), "epoch": epoch, "args": vars(args), "in_channels": in_channels, "n_classes": n_classes}, ckpt_path)
+                    break
+            elif val["window_acc"] > best_val:
                 best_val, best_epoch, stale = val["window_acc"], epoch, 0
                 torch.save(
                     {
@@ -243,7 +256,7 @@ def train(model_name, build_model, default_args):
         preds[f"{split}_window_segment_id"] = sub["window_segment_id"]
         preds[f"{split}_y"] = sub["y"]
     if args.task != "flat":
-        for split in ("val", "test") if args.eval_test else ("val",):
+        for split in [s for s in ("val", "test") if s in splits]:
             preds[f"all_{split}_logp"] = predict(model, data[f"{split}_X"], device).astype(np.float32)
             preds[f"all_{split}_window_segment_id"] = data[f"{split}_window_segment_id"]
             preds[f"all_{split}_y"] = data[f"{split}_y"]

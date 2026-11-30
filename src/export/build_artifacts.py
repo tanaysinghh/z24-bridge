@@ -1,4 +1,3 @@
-import argparse
 import hashlib
 import json
 import pickle
@@ -25,7 +24,6 @@ WEB_SAMPLES = ROOT / "web" / "public" / "samples"
 SHARED = {"taxonomy.py": ROOT / "src" / "taxonomy.py", "rul.py": ROOT / "src" / "rul.py", "minirocket_numpy.py": ROOT / "src" / "inference" / "minirocket_numpy.py"}
 NAMES = {"wavenet": "WaveNet", "inceptiontime": "InceptionTime", "minirocket": "MiniRocket"}
 BUILDERS = {"wavenet": WaveNetClassifier, "inceptiontime": InceptionTime}
-METHOD_LABELS = {"stacking": "Stacking ensemble (logistic regression)", "simple_average": "Simple average ensemble", "val_weighted_average": "Validation-weighted average ensemble"}
 SAMPLE_CHANNELS = [22, 23, 24, 25, 26]
 UPLOAD_EXAMPLES = [0, 4, 11, 16]
 
@@ -95,11 +93,11 @@ def export_minirocket(run, out_name):
     return {"file": out_name, "type": "minirocket", "channels": data_channels(payload["data"]), "n_classes": 17, "source_run": run}
 
 
-def build_samples(ensemble_method, seed):
+def build_samples():
     data = load_processed("z24_ch22-26_w2000_s1000")
     seg_ids = data["test_segment_id"]
-    with np.load(MODELS_DIR / "final" / f"ensemble_preds_s{seed}.npz") as f:
-        ens_logp, ens_seg = f[f"test_{ensemble_method}"], f["test_window_segment_id"]
+    with np.load(MODELS_DIR / "v2" / "ensemble_test_refit.npz") as f:
+        ens_logp, ens_seg = f["logp"], f["window_segment_id"]
     rows, index = [], []
     for c in range(17):
         for setup in (8, 9):
@@ -125,7 +123,7 @@ def build_samples(ensemble_method, seed):
     np.savez_compressed(ART / "samples.npz", X=np.stack(rows).astype(np.float32))
     return {
         "channels": SAMPLE_CHANNELS,
-        "note": "Test-set recordings (setups 8-9, first 60 s segment of each). Signals are band-passed exactly as in the evaluation pipeline. 'expected' is the evaluation pipeline's recording-level ensemble prediction for the same recording.",
+        "note": "Test-set recordings (setups 8-9, first 60 s segment of each). Signals are band-passed exactly as in the evaluation pipeline. 'expected' is the v2 evaluation pipeline's recording-level ensemble prediction for the same recording (refit models, seeds averaged).",
         "samples": index,
     }
 
@@ -150,76 +148,69 @@ def build_upload_examples():
 
 
 def metrics_bundle():
-    def load(name):
-        p = RESULTS_DIR / f"{name}.json"
-        return json.loads(p.read_text()) if p.exists() else None
+    return json.loads((RESULTS_DIR / "v2" / "metrics_bundle.json").read_text())
 
-    ens = load("ensemble")
-    hier = load("hierarchical")
-    rul = load("rul")
-    final = load("final_models")
-    return {
-        "generated": date.today().isoformat(),
-        "base_models": final["summary"] if final else None,
-        "ensemble": {"primary": ens["primary_method"], "summary": ens["summary"]} if ens else None,
-        "hierarchical": {"summary": hier["summary"], "stage2": hier["stage2_summary"]} if hier else None,
-        "rul_validation": rul["summary"] if rul else None,
-        "source": "docs/results/*.json",
-    }
+
+def seed_files(member, spec, runs):
+    files = []
+    for run, seed in zip(runs, (42, 1, 2)):
+        if spec["kind"] == "minirocket":
+            files.append(export_minirocket(run, f"{member}_s{seed}.npz"))
+        else:
+            files.append(export_torch(run, spec["arch"], f"{member}_s{seed}.onnx"))
+    return {"name": NAMES[spec["arch"]], "type": files[0]["type"], "channels": files[0]["channels"], "files": [f["file"] for f in files], "source_runs": runs}
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--hier-arch", default="wavenet")
-    args = parser.parse_args()
+    from src.ensemble.v2 import MEMBERS
+
     sync_shared()
     if ART.exists():
         shutil.rmtree(ART)
     ART.mkdir(parents=True)
-    ens = json.loads((RESULTS_DIR / "ensemble.json").read_text())
-    seed = args.seed
+    frozen = json.loads((RESULTS_DIR / "v2" / "frozen_config.json").read_text())
+    hier = json.loads((RESULTS_DIR / "v2" / "hier_frozen.json").read_text())
+    if hier["stage1"] != "wavenet" or hier["stage2"] != "wavenet":
+        raise ValueError("the deployed hierarchy expects WaveNet stages")
     models = {}
-    for arch in ("wavenet", "inceptiontime"):
-        models[arch] = export_torch(f"final/{arch}_s{seed}", arch, f"{arch}.onnx")
-    models["minirocket"] = export_minirocket(f"final/minirocket_s{seed}", "minirocket.npz")
-    for k in models:
-        models[k]["name"] = NAMES[k]
-        models[k]["temperature"] = ens["temperatures"][k]
-    shutil.copy(MODELS_DIR / "final" / "stacking_meta.npz", ART / "stacking.npz")
-    hierarchy = {"stage1": export_torch(f"hier/{args.hier_arch}_group_s{seed}", args.hier_arch, "hier_stage1.onnx"), "specialists": {}}
+    for m in frozen["members"]:
+        models[m] = seed_files(m, MEMBERS[m], frozen["refit"][m]["runs"])
+        models[m]["temperature"] = frozen["temperatures"][m]
+    wn = {"kind": "torch", "arch": "wavenet"}
+    stage1 = seed_files("hier_stage1", wn, [f"v2/hier_refit/wavenet_group_s{s}" for s in (42, 1, 2)])
+    specialists = {}
     for g in GROUP_NAMES:
-        spec = export_torch(f"hier/{args.hier_arch}_{g}_s{seed}", args.hier_arch, f"hier_{g.lower()}.onnx")
-        spec["members"] = GROUP_MEMBERS[g]
-        hierarchy["specialists"][g] = spec
-    primary = ens["primary_method"]
-    sample_index = build_samples(primary, seed)
+        specialists[g] = seed_files(f"hier_{g.lower()}", wn, [f"v2/hier_refit/wavenet_{g}_s{s}" for s in (42, 1, 2)])
+        specialists[g]["members"] = GROUP_MEMBERS[g]
+    sample_index = build_samples()
     (ART / "samples.json").write_text(json.dumps(sample_index, indent=2), encoding="utf-8")
     uploads = build_upload_examples()
     cfg = PreprocessConfig()
     manifest = {
-        "version": date.today().isoformat(),
-        "seed": seed,
+        "version": "accuracy-v2 " + date.today().isoformat(),
         "preprocessing": {"fs": cfg.fs, "band": [cfg.band_low, cfg.band_high], "filter_order": cfg.filter_order, "window": cfg.window, "stride": cfg.stride},
         "models": models,
         "ensemble": {
-            "method": primary,
-            "label": METHOD_LABELS[primary],
-            "order": ["wavenet", "inceptiontime", "minirocket"],
-            "file": "stacking.npz",
-            "weights": ens["per_seed"][str(seed)]["val_weights"] if primary == "val_weighted_average" else {k: 1.0 for k in models},
+            "method": "seed_averaged_val_weighted",
+            "label": "Seed-averaged validation-weighted ensemble",
+            "order": frozen["members"],
+            "weights": frozen["weights"],
         },
-        "hierarchy": hierarchy,
+        "hierarchy": {"stage1": stage1, "specialists": specialists},
+        "fallback": {
+            "model": "inceptiontime",
+            "channels": [22],
+            "label": "Single-sensor mode: seed-averaged InceptionTime (channel 22)",
+            "note": "Only channel 22 was found, so the reduced single-sensor mode was used: the ensemble's channel-22 InceptionTime alone, without WaveNet, MiniRocket or the hierarchical classifier. Upload channels 22-26 for the full model.",
+        },
         "samples": {"file": "samples.npz", "index": "samples.json"},
         "upload_examples": uploads,
     }
-    if primary == "stacking":
-        manifest["ensemble"]["weights"] = {k: 1.0 for k in models}
     (ART / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     (ART / "metrics.json").write_text(json.dumps(metrics_bundle(), indent=2), encoding="utf-8")
     sizes = {p.name: p.stat().st_size for p in ART.iterdir()}
     digest = hashlib.sha256(b"".join((ART / n).read_bytes() for n in sorted(sizes))).hexdigest()[:12]
-    print(json.dumps({"files": sizes, "total_mb": round(sum(sizes.values()) / 1e6, 2), "digest": digest}, indent=2))
+    print(json.dumps({"n_files": len(sizes), "total_mb": round(sum(sizes.values()) / 1e6, 2), "digest": digest}, indent=2))
 
 
 if __name__ == "__main__":

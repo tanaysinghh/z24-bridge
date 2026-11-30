@@ -13,7 +13,7 @@ from vibra.config import ARTIFACTS_DIR, MAX_UPLOAD_BYTES
 
 client = TestClient(app)
 MANIFEST = json.loads((ARTIFACTS_DIR / "manifest.json").read_text())
-NEEDS_FIVE = any(len(m["channels"]) > 1 for m in MANIFEST["models"].values())
+N_NETWORKS = sum(len(m["files"]) for m in MANIFEST["models"].values()) + len(MANIFEST["hierarchy"]["stage1"]["files"]) + sum(len(s["files"]) for s in MANIFEST["hierarchy"]["specialists"].values())
 ROOT = Path(__file__).resolve().parents[2]
 RNG = np.random.default_rng(0)
 
@@ -44,9 +44,14 @@ def check_prediction(body):
     assert body["rul"]["lower"] <= body["rul"]["median"] <= body["rul"]["upper"]
     assert body["rul"]["interval"] == 0.9
     assert "not been validated" in body["rul"]["disclaimer"]
-    assert body["hierarchy"]["group"]["name"] in {"Healthy", "Settlement", "Foundation", "Hinge", "Tendon"}
-    assert body["hierarchy"]["scenario"]["label"] in [s["label"] for s in body["hierarchy"]["scenario"]["within_group"]]
-    assert len(body["agreement"]["models"]) == 3
+    if body["mode"] == "multi":
+        assert body["hierarchy"]["group"]["name"] in {"Healthy", "Settlement", "Foundation", "Hinge", "Tendon"}
+        assert body["hierarchy"]["scenario"]["label"] in [s["label"] for s in body["hierarchy"]["scenario"]["within_group"]]
+        assert len(body["agreement"]["models"]) == len(MANIFEST["models"])
+    else:
+        assert body["hierarchy"] is None
+        assert body["agreement"]["hierarchy_agrees"] is None
+        assert len(body["agreement"]["models"]) == 1
     assert body["severity"]["tier"]["action"]
     assert len(body["signal"]["t"]) == len(body["signal"]["y"]) > 0
     assert len(body["spectrum"]["f"]) == len(body["spectrum"]["db"]) > 0
@@ -57,7 +62,7 @@ def test_health():
     assert r.status_code == 200
     body = r.json()
     assert body["status"] == "ok"
-    assert body["models_loaded"] == 9
+    assert body["models_loaded"] == N_NETWORKS
 
 
 def test_meta():
@@ -103,15 +108,24 @@ def test_unknown_sample():
 
 def test_upload_npy_single_channel():
     r = post("rec.npy", npy_bytes(sample_signal()[0].astype(np.float32)))
-    if NEEDS_FIVE:
-        assert r.status_code == 422
-        assert r.json()["code"] == "bad_channels"
-        assert "22" in r.json()["detail"]
-        return
     assert r.status_code == 200, r.text
     body = r.json()
     check_prediction(body)
+    assert body["mode"] == "single"
     assert body["input"]["channels"] == [22]
+    assert any("single-sensor" in w for w in body["input"]["warnings"])
+
+
+def test_five_channel_upload_uses_full_model():
+    body = post("rec.npy", npy_bytes(sample_signal(channels=5).astype(np.float32)), fs=100).json()
+    assert body["mode"] == "multi"
+    check_prediction(body)
+
+
+def test_two_channels_rejected():
+    r = post("rec.npy", npy_bytes(sample_signal(channels=2).astype(np.float32)), fs=100)
+    assert r.status_code == 422
+    assert r.json()["code"] == "bad_channels"
 
 
 def test_upload_assumes_100hz_without_rate():
@@ -214,7 +228,10 @@ def test_cors_blocks_other_origin():
 
 
 def test_metrics_endpoint():
-    assert client.get("/api/metrics").status_code == 200
+    body = client.get("/api/metrics").json()
+    assert body["version"] == "accuracy-v2"
+    assert 0 < body["headline"]["ensemble_test_segment_acc"] <= 1
+    assert sum(r["deployed"] for r in body["rows"]) == 1
 
 
 def test_shared_modules_in_sync_with_src():

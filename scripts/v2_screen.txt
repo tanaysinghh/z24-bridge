@@ -1,0 +1,3 @@
+wavenet v2/wn_spec_s42 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --spectral --nperseg 256 --seed 42
+inceptiontime v2/it_spec_s42 --spectral --nperseg 256 --seed 42
+inceptiontime v2/it_mc_spec_s42 --data z24_ch22-26_w2000_s1000 --spectral --nperseg 256 --seed 42

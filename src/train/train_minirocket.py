@@ -44,7 +44,9 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--run-name", default="minirocket")
     parser.add_argument("--train-stride", type=int, default=None)
-    parser.add_argument("--alpha-mode", choices=["val", "loso"], default="val")
+    parser.add_argument("--alpha-mode", choices=["val", "loso", "fixed"], default="val")
+    parser.add_argument("--alpha", type=float, default=None)
+    parser.add_argument("--train-on-val", action="store_true")
     parser.add_argument("--train-setups", type=int, nargs="+", default=None)
     parser.add_argument("--eval-test", action="store_true")
     parser.add_argument("--n-jobs", type=int, default=-1)
@@ -61,7 +63,13 @@ def main():
         starts = np.arange(0, segs.shape[1] - window + 1, args.train_stride)
         train_X = zscore(np.stack([segs[:, s : s + window] for s in starts], axis=1)).reshape(-1, 1, window)
         train_y = np.repeat(data["train_segment_y"], len(starts))
-    splits = {"train": tr, "val": split_arrays(data, "val")}
+    if args.train_on_val:
+        va = split_arrays(data, "val")
+        train_X, train_y = np.concatenate([train_X, va["X"]]), np.concatenate([train_y, va["y"]])
+        train_setups = train_setups + [7]
+        splits = {"train": tr}
+    else:
+        splits = {"train": tr, "val": split_arrays(data, "val")}
     if args.eval_test:
         splits["test"] = split_arrays(data, "test")
     if held_setups:
@@ -69,7 +77,11 @@ def main():
 
     clf = MiniRocketClassifier(num_kernels=args.num_kernels, random_state=args.seed, n_jobs=args.n_jobs)
     with Timer() as timer:
-        if args.alpha_mode == "val":
+        if args.alpha_mode == "fixed":
+            feats = clf.fit_features(train_X.astype(np.float64))
+            clf.alpha_scores = {}
+            clf.ridge = RidgeClassifier(alpha=float(args.alpha)).fit(feats, train_y)
+        elif args.alpha_mode == "val":
             clf.fit(train_X.astype(np.float64), train_y, splits["val"]["X"].astype(np.float64), splits["val"]["y"])
         else:
             feats = clf.fit_features(train_X.astype(np.float64))
