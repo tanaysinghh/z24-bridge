@@ -1,0 +1,1098 @@
+{
+  "selection": "highest validation window accuracy, recording accuracy as tie-break",
+  "best": {
+    "kind": "lr",
+    "channels": "ch22-26",
+    "nperseg": 256,
+    "relative": false,
+    "params": {
+      "C": 1.0
+    },
+    "val_window_acc": 0.548235294117647,
+    "val_segment_acc": 0.6470588235294118,
+    "seconds": 25.986820099991746
+  },
+  "rows": [
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.2235294117647059,
+      "val_segment_acc": 0.2411764705882353,
+      "seconds": 0.29927089996635914
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.23529411764705882,
+      "val_segment_acc": 0.27058823529411763,
+      "seconds": 0.432395700016059
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.26,
+      "val_segment_acc": 0.3352941176470588,
+      "seconds": 0.5182523999828845
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.2811764705882353,
+      "val_segment_acc": 0.3764705882352941,
+      "seconds": 0.721128600067459
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.31411764705882356,
+      "val_segment_acc": 0.4117647058823529,
+      "seconds": 1.3123763999901712
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.32823529411764707,
+      "val_segment_acc": 0.4411764705882353,
+      "seconds": 1.7141019999980927
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.34705882352941175,
+      "val_segment_acc": 0.45294117647058824,
+      "seconds": 2.3580247999634594
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.2388235294117647,
+      "val_segment_acc": 0.24705882352941178,
+      "seconds": 0.32138099998701364
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.2447058823529412,
+      "val_segment_acc": 0.25882352941176473,
+      "seconds": 0.3343479000031948
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.2635294117647059,
+      "val_segment_acc": 0.31176470588235294,
+      "seconds": 0.5043655000627041
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.28,
+      "val_segment_acc": 0.35294117647058826,
+      "seconds": 0.7684911999385804
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.30941176470588233,
+      "val_segment_acc": 0.4,
+      "seconds": 1.2198336999863386
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.32823529411764707,
+      "val_segment_acc": 0.43529411764705883,
+      "seconds": 1.8256656000157818
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.3447058823529412,
+      "val_segment_acc": 0.4764705882352941,
+      "seconds": 2.4585105000296608
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.2447058823529412,
+      "val_segment_acc": 0.2647058823529412,
+      "seconds": 1.5082633999409154
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.2741176470588235,
+      "val_segment_acc": 0.3176470588235294,
+      "seconds": 2.038795599946752
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.3164705882352941,
+      "val_segment_acc": 0.37058823529411766,
+      "seconds": 2.9434464999940246
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.3270588235294118,
+      "val_segment_acc": 0.4,
+      "seconds": 4.168350999942049
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.3564705882352941,
+      "val_segment_acc": 0.4235294117647059,
+      "seconds": 4.778444199939258
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.37058823529411766,
+      "val_segment_acc": 0.4647058823529412,
+      "seconds": 7.15597500000149
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.3776470588235294,
+      "val_segment_acc": 0.4764705882352941,
+      "seconds": 9.963662599911913
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.26235294117647057,
+      "val_segment_acc": 0.24705882352941178,
+      "seconds": 1.325250199995935
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.2811764705882353,
+      "val_segment_acc": 0.3058823529411765,
+      "seconds": 1.7323074999731034
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.30941176470588233,
+      "val_segment_acc": 0.35294117647058826,
+      "seconds": 2.693375299917534
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.3270588235294118,
+      "val_segment_acc": 0.3941176470588235,
+      "seconds": 3.5885260000359267
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.35411764705882354,
+      "val_segment_acc": 0.43529411764705883,
+      "seconds": 4.256106600048952
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.37411764705882355,
+      "val_segment_acc": 0.47058823529411764,
+      "seconds": 5.942870899918489
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.3764705882352941,
+      "val_segment_acc": 0.4764705882352941,
+      "seconds": 8.98362359998282
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.2611764705882353,
+      "val_segment_acc": 0.34705882352941175,
+      "seconds": 8.763592300005257
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.28,
+      "val_segment_acc": 0.38823529411764707,
+      "seconds": 8.678550000069663
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.30941176470588233,
+      "val_segment_acc": 0.4235294117647059,
+      "seconds": 13.464031599927694
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.3458823529411765,
+      "val_segment_acc": 0.4588235294117647,
+      "seconds": 17.096534599899314
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.34705882352941175,
+      "val_segment_acc": 0.5294117647058824,
+      "seconds": 24.413936299970374
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.3517647058823529,
+      "val_segment_acc": 0.5470588235294118,
+      "seconds": 30.857479199999943
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.3376470588235294,
+      "val_segment_acc": 0.5588235294117647,
+      "seconds": 37.02800709998701
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.26,
+      "val_segment_acc": 0.3058823529411765,
+      "seconds": 7.809707999927923
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.28705882352941176,
+      "val_segment_acc": 0.36470588235294116,
+      "seconds": 8.329372799955308
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.3164705882352941,
+      "val_segment_acc": 0.4117647058823529,
+      "seconds": 11.911244799965061
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.3517647058823529,
+      "val_segment_acc": 0.47058823529411764,
+      "seconds": 15.508658300037496
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.3458823529411765,
+      "val_segment_acc": 0.5235294117647059,
+      "seconds": 20.771818000008352
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.35764705882352943,
+      "val_segment_acc": 0.5352941176470588,
+      "seconds": 26.158767899964005
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.3458823529411765,
+      "val_segment_acc": 0.5529411764705883,
+      "seconds": 29.6287025999045
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.3129411764705882,
+      "val_segment_acc": 0.35294117647058826,
+      "seconds": 8.333173100021668
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.37176470588235294,
+      "val_segment_acc": 0.48823529411764705,
+      "seconds": 12.005640899995342
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.4541176470588235,
+      "val_segment_acc": 0.5588235294117647,
+      "seconds": 14.048432400100864
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.5129411764705882,
+      "val_segment_acc": 0.6235294117647059,
+      "seconds": 17.254786500008777
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.5376470588235294,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 20.443322999984957
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.5470588235294118,
+      "val_segment_acc": 0.6588235294117647,
+      "seconds": 19.235219300026074
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.5376470588235294,
+      "val_segment_acc": 0.6647058823529411,
+      "seconds": 25.687331499997526
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.3164705882352941,
+      "val_segment_acc": 0.3764705882352941,
+      "seconds": 6.590548500069417
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.36823529411764705,
+      "val_segment_acc": 0.4764705882352941,
+      "seconds": 10.643041000002995
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.44588235294117645,
+      "val_segment_acc": 0.5411764705882353,
+      "seconds": 14.033739999984391
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.49529411764705883,
+      "val_segment_acc": 0.5882352941176471,
+      "seconds": 15.67806920001749
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.5317647058823529,
+      "val_segment_acc": 0.6352941176470588,
+      "seconds": 20.674312900053337
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.5329411764705883,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 18.047648100066
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.548235294117647,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 25.986820099991746
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.3788235294117647,
+      "val_segment_acc": 0.4588235294117647,
+      "seconds": 11.848672299995087
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.43529411764705883,
+      "val_segment_acc": 0.5470588235294118,
+      "seconds": 14.769227000069804
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.48705882352941177,
+      "val_segment_acc": 0.611764705882353,
+      "seconds": 17.662750100018457
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.5270588235294118,
+      "val_segment_acc": 0.6411764705882353,
+      "seconds": 22.91005209996365
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.5376470588235294,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 21.639498799922876
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.5352941176470588,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 22.469254199997522
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": true,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.5352941176470588,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 18.9310228000395
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.36,
+      "val_segment_acc": 0.4588235294117647,
+      "seconds": 10.294701099977829
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.42705882352941177,
+      "val_segment_acc": 0.5294117647058824,
+      "seconds": 15.527724199928343
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.4764705882352941,
+      "val_segment_acc": 0.6,
+      "seconds": 17.47331040003337
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.5129411764705882,
+      "val_segment_acc": 0.6294117647058823,
+      "seconds": 22.019667500047944
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.5305882352941177,
+      "val_segment_acc": 0.6588235294117647,
+      "seconds": 22.257697999943048
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.5376470588235294,
+      "val_segment_acc": 0.6588235294117647,
+      "seconds": 21.035704700043425
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 512,
+      "relative": false,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.5341176470588235,
+      "val_segment_acc": 0.6588235294117647,
+      "seconds": 19.412752299918793
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.4023529411764706,
+      "val_segment_acc": 0.5470588235294118,
+      "seconds": 14.181472100084648
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.45529411764705885,
+      "val_segment_acc": 0.6,
+      "seconds": 20.29088220000267
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.4717647058823529,
+      "val_segment_acc": 0.6411764705882353,
+      "seconds": 18.38106180005707
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.4788235294117647,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 15.450348899932578
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.4835294117647059,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 2.5444557999726385
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.4811764705882353,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 2.9512112999800593
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": true,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.4835294117647059,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 1.6596843000734225
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.001
+      },
+      "val_window_acc": 0.3870588235294118,
+      "val_segment_acc": 0.5,
+      "seconds": 1.2569321000482887
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.003
+      },
+      "val_window_acc": 0.4423529411764706,
+      "val_segment_acc": 0.5647058823529412,
+      "seconds": 1.6374417000915855
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.01
+      },
+      "val_window_acc": 0.46352941176470586,
+      "val_segment_acc": 0.611764705882353,
+      "seconds": 2.1515154000371695
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.03
+      },
+      "val_window_acc": 0.4788235294117647,
+      "val_segment_acc": 0.6352941176470588,
+      "seconds": 2.073073099949397
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.1
+      },
+      "val_window_acc": 0.48,
+      "val_segment_acc": 0.6235294117647059,
+      "seconds": 2.0543812999967486
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 0.3
+      },
+      "val_window_acc": 0.4835294117647059,
+      "val_segment_acc": 0.6352941176470588,
+      "seconds": 2.755304599995725
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 1024,
+      "relative": false,
+      "params": {
+        "C": 1.0
+      },
+      "val_window_acc": 0.4752941176470588,
+      "val_segment_acc": 0.6411764705882353,
+      "seconds": 2.0814603000180796
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 3.0
+      },
+      "val_window_acc": 0.5364705882352941,
+      "val_segment_acc": 0.6529411764705882,
+      "seconds": 4.323225700063631
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 10.0
+      },
+      "val_window_acc": 0.5258823529411765,
+      "val_segment_acc": 0.6411764705882353,
+      "seconds": 34.9372026999481
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": true,
+      "params": {
+        "C": 30.0
+      },
+      "val_window_acc": 0.5235294117647059,
+      "val_segment_acc": 0.6529411764705882,
+      "seconds": 18.074021099950187
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 3.0
+      },
+      "val_window_acc": 0.5435294117647059,
+      "val_segment_acc": 0.6588235294117647,
+      "seconds": 22.41838689998258
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 10.0
+      },
+      "val_window_acc": 0.5329411764705883,
+      "val_segment_acc": 0.6470588235294118,
+      "seconds": 33.80744749994483
+    },
+    {
+      "kind": "lr",
+      "channels": "ch22-26",
+      "nperseg": 256,
+      "relative": false,
+      "params": {
+        "C": 30.0
+      },
+      "val_window_acc": 0.5305882352941177,
+      "val_segment_acc": 0.6411764705882353,
+      "seconds": 23.059808999998495
+    }
+  ],
+  "grid_extension": "C in {3, 10, 30} added for channels 22-26, nperseg 256, because the first grid's best C (1.0) was at its upper edge"
+}

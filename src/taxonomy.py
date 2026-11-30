@@ -109,3 +109,23 @@ def tier_for(dsi):
 
 def setup_of_segment(segment_id):
     return (segment_id // 10) % 9 + 1
+
+
+SEVERITY_SEQUENCES = [[0, 1, 7], [2, 3, 4, 5], [8, 9], [12, 13], [14, 15, 16]]
+
+
+def _adjacent():
+    out = [{c} for c in range(N_CLASSES)]
+    out[0] |= {1, 7}
+    out[1] |= {0, 7}
+    out[7] |= {0, 1}
+    for seq in SEVERITY_SEQUENCES[1:]:
+        for i, c in enumerate(seq):
+            if i > 0:
+                out[c].add(seq[i - 1])
+            if i < len(seq) - 1:
+                out[c].add(seq[i + 1])
+    return [sorted(s) for s in out]
+
+
+ADJACENT_SEVERITY = _adjacent()
