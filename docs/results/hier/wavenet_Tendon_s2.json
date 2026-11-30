@@ -1,0 +1,382 @@
+{
+  "model": "wavenet",
+  "parameters": 228357,
+  "data": "z24_ch22-26_w2000_s1000",
+  "in_channels": 5,
+  "n_classes": 5,
+  "task": "specialist:Tendon",
+  "train_setups": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "args": {
+    "data": "z24_ch22-26_w2000_s1000",
+    "epochs": 80,
+    "batch_size": 64,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "dropout": 0.1,
+    "label_smoothing": 0.1,
+    "crops_per_segment": 10,
+    "patience": 25,
+    "jitter": 0.0,
+    "scale": 0.0,
+    "time_warp": 0.0,
+    "mixup": 0.0,
+    "task": "specialist:Tendon",
+    "train_setups": null,
+    "eval_test": true,
+    "seed": 2,
+    "run_name": "hier/wavenet_Tendon_s2"
+  },
+  "best_epoch": 4,
+  "epochs_run": 29,
+  "train_seconds": 146.54255080001894,
+  "device": "cuda",
+  "results": {
+    "train": {
+      "window_acc": 0.34933333333333333,
+      "window_macro_f1": 0.3212767533044372,
+      "segment_acc": 0.3566666666666667,
+      "segment_macro_f1": 0.3169341387962575,
+      "n_windows": 1500,
+      "n_segments": 300,
+      "confusion_segment": [
+        [
+          18,
+          28,
+          1,
+          2,
+          11
+        ],
+        [
+          7,
+          43,
+          0,
+          0,
+          10
+        ],
+        [
+          6,
+          31,
+          2,
+          1,
+          20
+        ],
+        [
+          17,
+          16,
+          3,
+          13,
+          11
+        ],
+        [
+          8,
+          12,
+          7,
+          2,
+          31
+        ]
+      ]
+    },
+    "val": {
+      "window_acc": 0.516,
+      "window_macro_f1": 0.4689203584783307,
+      "segment_acc": 0.56,
+      "segment_macro_f1": 0.4751515151515152,
+      "n_windows": 250,
+      "n_segments": 50,
+      "confusion_segment": [
+        [
+          1,
+          9,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          4,
+          0,
+          5,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          10
+        ]
+      ]
+    },
+    "test": {
+      "window_acc": 0.268,
+      "window_macro_f1": 0.17782104614512315,
+      "segment_acc": 0.28,
+      "segment_macro_f1": 0.19529473962463653,
+      "n_windows": 500,
+      "n_segments": 100,
+      "confusion_segment": [
+        [
+          3,
+          4,
+          3,
+          0,
+          10
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          20
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          15
+        ],
+        [
+          3,
+          0,
+          0,
+          5,
+          12
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          20
+        ]
+      ]
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.6107908264795938,
+      "train_crop_acc": 0.211,
+      "val_window_acc": 0.2,
+      "val_segment_acc": 0.2
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.6069099550247192,
+      "train_crop_acc": 0.22233333333333333,
+      "val_window_acc": 0.2,
+      "val_segment_acc": 0.2
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.581278673171997,
+      "train_crop_acc": 0.26366666666666666,
+      "val_window_acc": 0.48,
+      "val_segment_acc": 0.56
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.5105084244410196,
+      "train_crop_acc": 0.33666666666666667,
+      "val_window_acc": 0.516,
+      "val_segment_acc": 0.56
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.4769598919550577,
+      "train_crop_acc": 0.3546666666666667,
+      "val_window_acc": 0.488,
+      "val_segment_acc": 0.52
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.4252331374486287,
+      "train_crop_acc": 0.3913333333333333,
+      "val_window_acc": 0.208,
+      "val_segment_acc": 0.2
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.391357869466146,
+      "train_crop_acc": 0.44066666666666665,
+      "val_window_acc": 0.36,
+      "val_segment_acc": 0.4
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.3127561308542888,
+      "train_crop_acc": 0.4836666666666667,
+      "val_window_acc": 0.244,
+      "val_segment_acc": 0.26
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.2819839404424032,
+      "train_crop_acc": 0.503,
+      "val_window_acc": 0.188,
+      "val_segment_acc": 0.22
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.2046182727813721,
+      "train_crop_acc": 0.5576666666666666,
+      "val_window_acc": 0.172,
+      "val_segment_acc": 0.2
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.1919160289764403,
+      "train_crop_acc": 0.5683333333333334,
+      "val_window_acc": 0.172,
+      "val_segment_acc": 0.16
+    },
+    {
+      "epoch": 12,
+      "train_loss": 1.089795187632243,
+      "train_crop_acc": 0.647,
+      "val_window_acc": 0.204,
+      "val_segment_acc": 0.2
+    },
+    {
+      "epoch": 13,
+      "train_loss": 1.0555303519566854,
+      "train_crop_acc": 0.665,
+      "val_window_acc": 0.308,
+      "val_segment_acc": 0.3
+    },
+    {
+      "epoch": 14,
+      "train_loss": 1.004079572359721,
+      "train_crop_acc": 0.681,
+      "val_window_acc": 0.268,
+      "val_segment_acc": 0.28
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.9285037325223287,
+      "train_crop_acc": 0.7323333333333333,
+      "val_window_acc": 0.452,
+      "val_segment_acc": 0.46
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.8623421610196431,
+      "train_crop_acc": 0.7736666666666666,
+      "val_window_acc": 0.356,
+      "val_segment_acc": 0.38
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.8436984720230103,
+      "train_crop_acc": 0.7823333333333333,
+      "val_window_acc": 0.312,
+      "val_segment_acc": 0.3
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.7996467517217001,
+      "train_crop_acc": 0.816,
+      "val_window_acc": 0.356,
+      "val_segment_acc": 0.36
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.7763086949984233,
+      "train_crop_acc": 0.8316666666666667,
+      "val_window_acc": 0.416,
+      "val_segment_acc": 0.46
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.7384615052541097,
+      "train_crop_acc": 0.8493333333333334,
+      "val_window_acc": 0.432,
+      "val_segment_acc": 0.48
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.690649130821228,
+      "train_crop_acc": 0.8783333333333333,
+      "val_window_acc": 0.396,
+      "val_segment_acc": 0.44
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.6769184471766154,
+      "train_crop_acc": 0.895,
+      "val_window_acc": 0.364,
+      "val_segment_acc": 0.4
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.6283590908050537,
+      "train_crop_acc": 0.921,
+      "val_window_acc": 0.396,
+      "val_segment_acc": 0.38
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.6144798173904419,
+      "train_crop_acc": 0.9306666666666666,
+      "val_window_acc": 0.392,
+      "val_segment_acc": 0.46
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.5798869295120239,
+      "train_crop_acc": 0.949,
+      "val_window_acc": 0.404,
+      "val_segment_acc": 0.46
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.5870533434549967,
+      "train_crop_acc": 0.9406666666666667,
+      "val_window_acc": 0.368,
+      "val_segment_acc": 0.34
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.5610467643737793,
+      "train_crop_acc": 0.9593333333333334,
+      "val_window_acc": 0.348,
+      "val_segment_acc": 0.36
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.5439556093215943,
+      "train_crop_acc": 0.9703333333333334,
+      "val_window_acc": 0.432,
+      "val_segment_acc": 0.54
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.5323919607798259,
+      "train_crop_acc": 0.975,
+      "val_window_acc": 0.36,
+      "val_segment_acc": 0.38
+    }
+  ]
+}

@@ -10,7 +10,17 @@ AI-assisted structural health monitoring of the Z24 bridge (KU Leuven Progressiv
 
 ## Results
 
-RESULTS_TABLE
+| Model or method | Test, per 60 s recording | Test, per 20 s window |
+|---|---|---|
+| WaveNet | 30.8 +- 5.4 % | 27.7 +- 4.4 % |
+| InceptionTime | 43.8 +- 1.7 % | 34.5 +- 0.8 % |
+| MiniRocket | 28.2 +- 0.9 % | 23.0 +- 0.1 % |
+| Simple average | 48.5 +- 2.6 % | 39.1 +- 1.4 % |
+| **Validation-weighted average** (deployed, chosen on validation) | **47.6 +- 2.6 %** | 38.9 +- 1.4 % |
+| Stacking (logistic regression) | 42.5 +- 1.5 % | 36.0 +- 1.3 % |
+| Hierarchical, end to end | 28.6 +- 2.4 % | 27.1 +- 2.0 % |
+| Hierarchical Stage 1, damage group (5 classes) | 52.4 +- 2.1 % | 51.3 +- 2.0 % |
+| Severity ordering, Spearman rho (predicted vs defined DSI) | 0.66 +- 0.08 | |
 
 Every number is on **test setups 8-9, which were never used to tune, select, calibrate or fit anything**, averaged over three seeds. Chance is 5.9% for 17 classes and 20% for 5 groups. The full table of every model and method is in [`docs/final_results.md`](docs/final_results.md), headline figures for slides in [`docs/presentation_numbers.md`](docs/presentation_numbers.md).
 
@@ -138,6 +148,7 @@ The Vercel web project and the Render service are linked to this repository and 
 - **Remaining useful life is not validated.** Z24 has no lifespan ground truth. RUL is a model-based prognostic estimate from the defined severity ordering and an assumed degradation law (`docs/rul_method.md`). Only the ordering of the predicted severity index is validated.
 - **Validation did not always predict test.** Multi-sensor input and a higher learning rate raised WaveNet's validation accuracy clearly, but the final multi-sensor WaveNet scores below the Review 2 single-sensor WaveNet on the test setups. The configuration was fixed before the test run and was not changed afterwards (`docs/decisions.md`, E9); both numbers are reported.
 - **Stacking underperformed simple averaging.** The logistic-regression meta-learner, fitted on out-of-fold predictions, was worse than averaging on validation and on test, A plausible reason: the out-of-fold models trained without setups 5-6 were much weaker than the other folds (WaveNet 33% vs 65-68% validation window accuracy), so the meta-learner learned its weights from unrepresentative predictions. It is reported, not deployed.
+- **The hierarchy does not beat the flat ensemble.** Its dedicated Stage 1 is less accurate on the test setups than the damage group implied by the flat ensemble, and a wrong Stage 1 decision cannot be repaired by Stage 2. The Tendon specialist (5 neighbouring stages of anchor and tendon damage) is the weakest part. The app shows the hierarchical result next to the flat ensemble and says when they disagree.
 - **One bridge, few setups.** All data come from a single structure. Validation is a single setup and test two setups, so differences of a few points are within noise.
 - **Known confusions.** Neighbouring stages of the same damage type (2 vs 4 ruptured tendons, 2 vs 4 failed anchor heads, 12 vs 24 m² spalling) are often confused, and the first reference measurement is frequently predicted as late tendon damage, most likely because of temperature effects that are not compensated.
 - **Inferred metadata.** The mirror of the dataset has no channel locations or scenario names; both were inferred and are documented in `docs/dataset.md`.
