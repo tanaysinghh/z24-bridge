@@ -2,3 +2,4 @@
 *.onnx binary
 *.npz binary
 *.npy binary
+scripts/*.txt text eol=lf

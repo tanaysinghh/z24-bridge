@@ -1,0 +1,838 @@
+{
+  "method": "val_weighted_average",
+  "note": "Z24 has no remaining-life ground truth. These numbers only measure how well the predicted Damage Severity Index follows the severity ordering defined in docs/rul_method.md. They do not validate the RUL estimates in years.",
+  "dsi_mapping": {
+    "Reference 1": 0.0,
+    "Settlement system installed": 0.02,
+    "Pier -20 mm": 0.2,
+    "Pier -40 mm": 0.3,
+    "Pier -80 mm": 0.45,
+    "Pier -95 mm": 0.55,
+    "Foundation tilt": 0.5,
+    "Reference 2": 0.05,
+    "Spalling 12 m2": 0.35,
+    "Spalling 24 m2": 0.45,
+    "Landslide": 0.55,
+    "Concrete hinge failure": 0.65,
+    "2 anchor heads failed": 0.7,
+    "4 anchor heads failed": 0.75,
+    "2 tendons ruptured": 0.8,
+    "4 tendons ruptured": 0.9,
+    "6 tendons ruptured": 1.0
+  },
+  "tiers": [
+    {
+      "name": "Healthy",
+      "lower": 0.0,
+      "upper": 0.15,
+      "action": "Routine monitoring. Keep the scheduled visual inspection cycle; no intervention needed.",
+      "urgency": "Next scheduled inspection"
+    },
+    {
+      "name": "Minor",
+      "lower": 0.15,
+      "upper": 0.4,
+      "action": "Increase monitoring frequency and carry out a targeted visual inspection of the suspected damage location.",
+      "urgency": "Within 6 months"
+    },
+    {
+      "name": "Moderate",
+      "lower": 0.4,
+      "upper": 0.6,
+      "action": "Detailed inspection with non-destructive testing, a structural assessment of load capacity and a repair plan.",
+      "urgency": "Within 1 month"
+    },
+    {
+      "name": "Severe",
+      "lower": 0.6,
+      "upper": 0.8,
+      "action": "Urgent engineering inspection, consider load restrictions and plan strengthening of the affected members.",
+      "urgency": "Within 1 week"
+    },
+    {
+      "name": "Critical",
+      "lower": 0.8,
+      "upper": 1.0001,
+      "action": "Restrict or close the bridge to traffic, inspect immediately and start emergency structural intervention.",
+      "urgency": "Immediately"
+    }
+  ],
+  "rul_model": {
+    "n_samples": 4000,
+    "dsi_noise_sd": 0.04,
+    "design_life_mean": 100.0,
+    "design_life_sd": 10.0,
+    "design_life_min": 60.0,
+    "beta_low": 1.5,
+    "beta_high": 3.0,
+    "interval": 0.9
+  },
+  "per_seed": {
+    "42": {
+      "val": {
+        "n_recordings": 170,
+        "spearman_rho": 0.9181540302783737,
+        "spearman_p": 1.902104713841472e-69,
+        "kendall_tau": 0.7657426689814171,
+        "kendall_p": 8.847519671965304e-47,
+        "dsi_mae": 0.1729088675168332,
+        "tier_accuracy": 0.36470588235294116,
+        "tier_within_one": 0.8294117647058824,
+        "per_class": {
+          "0": {
+            "true_dsi": 0.0,
+            "mean_pred_dsi": 0.41561639978569664,
+            "sd_pred_dsi": 0.02807687212209637
+          },
+          "1": {
+            "true_dsi": 0.02,
+            "mean_pred_dsi": 0.2719670563506353,
+            "sd_pred_dsi": 0.026922618238262495
+          },
+          "2": {
+            "true_dsi": 0.2,
+            "mean_pred_dsi": 0.37685310646874937,
+            "sd_pred_dsi": 0.028382189446912648
+          },
+          "3": {
+            "true_dsi": 0.3,
+            "mean_pred_dsi": 0.4259695431424701,
+            "sd_pred_dsi": 0.014872774883501636
+          },
+          "4": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.47680840648039774,
+            "sd_pred_dsi": 0.010456287245987054
+          },
+          "5": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.5015957961887462,
+            "sd_pred_dsi": 0.009424347868459757
+          },
+          "6": {
+            "true_dsi": 0.5,
+            "mean_pred_dsi": 0.5164171373190324,
+            "sd_pred_dsi": 0.013512001207045895
+          },
+          "7": {
+            "true_dsi": 0.05,
+            "mean_pred_dsi": 0.3789160325240569,
+            "sd_pred_dsi": 0.0245920417865919
+          },
+          "8": {
+            "true_dsi": 0.35,
+            "mean_pred_dsi": 0.4135789736651817,
+            "sd_pred_dsi": 0.01538299614843974
+          },
+          "9": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.507130940360973,
+            "sd_pred_dsi": 0.016203448909523806
+          },
+          "10": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.5373607548474922,
+            "sd_pred_dsi": 0.01604798592495244
+          },
+          "11": {
+            "true_dsi": 0.65,
+            "mean_pred_dsi": 0.5452507094006562,
+            "sd_pred_dsi": 0.010580777014018092
+          },
+          "12": {
+            "true_dsi": 0.7,
+            "mean_pred_dsi": 0.5326316288431598,
+            "sd_pred_dsi": 0.01389561946807573
+          },
+          "13": {
+            "true_dsi": 0.75,
+            "mean_pred_dsi": 0.5534781192767462,
+            "sd_pred_dsi": 0.010671750531230552
+          },
+          "14": {
+            "true_dsi": 0.8,
+            "mean_pred_dsi": 0.5938320707409409,
+            "sd_pred_dsi": 0.03597291985844868
+          },
+          "15": {
+            "true_dsi": 0.9,
+            "mean_pred_dsi": 0.5449245816258663,
+            "sd_pred_dsi": 0.018086890846536273
+          },
+          "16": {
+            "true_dsi": 1.0,
+            "mean_pred_dsi": 0.6189695083017069,
+            "sd_pred_dsi": 0.04647844553729664
+          }
+        }
+      },
+      "test": {
+        "n_recordings": 340,
+        "spearman_rho": 0.714068685016809,
+        "spearman_p": 2.7618588385287e-54,
+        "kendall_tau": 0.5333358758430906,
+        "kendall_p": 9.528408590008116e-46,
+        "dsi_mae": 0.1999783156234625,
+        "tier_accuracy": 0.36176470588235293,
+        "tier_within_one": 0.6852941176470588,
+        "per_class": {
+          "0": {
+            "true_dsi": 0.0,
+            "mean_pred_dsi": 0.4960873037749951,
+            "sd_pred_dsi": 0.025730186750002083
+          },
+          "1": {
+            "true_dsi": 0.02,
+            "mean_pred_dsi": 0.4425264297421787,
+            "sd_pred_dsi": 0.044834850444923045
+          },
+          "2": {
+            "true_dsi": 0.2,
+            "mean_pred_dsi": 0.3892183869556948,
+            "sd_pred_dsi": 0.01924669758567317
+          },
+          "3": {
+            "true_dsi": 0.3,
+            "mean_pred_dsi": 0.4292781955027638,
+            "sd_pred_dsi": 0.024618801650022278
+          },
+          "4": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.4583386472255981,
+            "sd_pred_dsi": 0.01999836807562169
+          },
+          "5": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.4847148477380504,
+            "sd_pred_dsi": 0.01866230517461291
+          },
+          "6": {
+            "true_dsi": 0.5,
+            "mean_pred_dsi": 0.5217179794227381,
+            "sd_pred_dsi": 0.01168030599501985
+          },
+          "7": {
+            "true_dsi": 0.05,
+            "mean_pred_dsi": 0.4204715254263875,
+            "sd_pred_dsi": 0.026202697785112538
+          },
+          "8": {
+            "true_dsi": 0.35,
+            "mean_pred_dsi": 0.41820366241123946,
+            "sd_pred_dsi": 0.029800704323289667
+          },
+          "9": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.48241928232275344,
+            "sd_pred_dsi": 0.019755744353785357
+          },
+          "10": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.5286077703947103,
+            "sd_pred_dsi": 0.01304524900890705
+          },
+          "11": {
+            "true_dsi": 0.65,
+            "mean_pred_dsi": 0.5466858500722027,
+            "sd_pred_dsi": 0.01473412200979793
+          },
+          "12": {
+            "true_dsi": 0.7,
+            "mean_pred_dsi": 0.5324539148430287,
+            "sd_pred_dsi": 0.022365954853434646
+          },
+          "13": {
+            "true_dsi": 0.75,
+            "mean_pred_dsi": 0.5416672612319869,
+            "sd_pred_dsi": 0.010572128915291423
+          },
+          "14": {
+            "true_dsi": 0.8,
+            "mean_pred_dsi": 0.557467121517924,
+            "sd_pred_dsi": 0.022599683392885424
+          },
+          "15": {
+            "true_dsi": 0.9,
+            "mean_pred_dsi": 0.5474192398047514,
+            "sd_pred_dsi": 0.02768226145453353
+          },
+          "16": {
+            "true_dsi": 1.0,
+            "mean_pred_dsi": 0.509749771656711,
+            "sd_pred_dsi": 0.03315707180335737
+          }
+        }
+      }
+    },
+    "1": {
+      "val": {
+        "n_recordings": 170,
+        "spearman_rho": 0.8995356823232105,
+        "spearman_p": 2.5668535425321214e-62,
+        "kendall_tau": 0.7487325720424473,
+        "kendall_p": 8.405299789136003e-45,
+        "dsi_mae": 0.17253490614798087,
+        "tier_accuracy": 0.35294117647058826,
+        "tier_within_one": 0.8294117647058824,
+        "per_class": {
+          "0": {
+            "true_dsi": 0.0,
+            "mean_pred_dsi": 0.44775820171721303,
+            "sd_pred_dsi": 0.04186114789048608
+          },
+          "1": {
+            "true_dsi": 0.02,
+            "mean_pred_dsi": 0.2785563263536731,
+            "sd_pred_dsi": 0.034367350515698225
+          },
+          "2": {
+            "true_dsi": 0.2,
+            "mean_pred_dsi": 0.3595212726154316,
+            "sd_pred_dsi": 0.03096848995958511
+          },
+          "3": {
+            "true_dsi": 0.3,
+            "mean_pred_dsi": 0.4305956236582788,
+            "sd_pred_dsi": 0.018325854844159384
+          },
+          "4": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.4659647001231999,
+            "sd_pred_dsi": 0.011974764556845603
+          },
+          "5": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.4977071503462687,
+            "sd_pred_dsi": 0.011930138368408595
+          },
+          "6": {
+            "true_dsi": 0.5,
+            "mean_pred_dsi": 0.4997688609685441,
+            "sd_pred_dsi": 0.015165748846789024
+          },
+          "7": {
+            "true_dsi": 0.05,
+            "mean_pred_dsi": 0.35911066162485306,
+            "sd_pred_dsi": 0.02466790564488872
+          },
+          "8": {
+            "true_dsi": 0.35,
+            "mean_pred_dsi": 0.42310101965896063,
+            "sd_pred_dsi": 0.014990836698006693
+          },
+          "9": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.5079902763725015,
+            "sd_pred_dsi": 0.024311764076678323
+          },
+          "10": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.5337387020658835,
+            "sd_pred_dsi": 0.017956773590544754
+          },
+          "11": {
+            "true_dsi": 0.65,
+            "mean_pred_dsi": 0.5583141720184388,
+            "sd_pred_dsi": 0.01123554519570617
+          },
+          "12": {
+            "true_dsi": 0.7,
+            "mean_pred_dsi": 0.5184380887499511,
+            "sd_pred_dsi": 0.01761920679570308
+          },
+          "13": {
+            "true_dsi": 0.75,
+            "mean_pred_dsi": 0.5649631035156245,
+            "sd_pred_dsi": 0.010769024717241758
+          },
+          "14": {
+            "true_dsi": 0.8,
+            "mean_pred_dsi": 0.5826686630715481,
+            "sd_pred_dsi": 0.04558326793034854
+          },
+          "15": {
+            "true_dsi": 0.9,
+            "mean_pred_dsi": 0.5649388666283912,
+            "sd_pred_dsi": 0.021751116177309904
+          },
+          "16": {
+            "true_dsi": 1.0,
+            "mean_pred_dsi": 0.6180851527664986,
+            "sd_pred_dsi": 0.03491100014169731
+          }
+        }
+      },
+      "test": {
+        "n_recordings": 340,
+        "spearman_rho": 0.7205023431534292,
+        "spearman_p": 1.101542059937634e-55,
+        "kendall_tau": 0.5374381826945928,
+        "kendall_p": 1.9944249075204807e-46,
+        "dsi_mae": 0.19563123642490154,
+        "tier_accuracy": 0.3352941176470588,
+        "tier_within_one": 0.6823529411764706,
+        "per_class": {
+          "0": {
+            "true_dsi": 0.0,
+            "mean_pred_dsi": 0.5073717770941923,
+            "sd_pred_dsi": 0.023421315846790285
+          },
+          "1": {
+            "true_dsi": 0.02,
+            "mean_pred_dsi": 0.4286877098118487,
+            "sd_pred_dsi": 0.05214864545003124
+          },
+          "2": {
+            "true_dsi": 0.2,
+            "mean_pred_dsi": 0.39083463901097243,
+            "sd_pred_dsi": 0.022818920274765047
+          },
+          "3": {
+            "true_dsi": 0.3,
+            "mean_pred_dsi": 0.4459014392058215,
+            "sd_pred_dsi": 0.03268889496915555
+          },
+          "4": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.4656457358041675,
+            "sd_pred_dsi": 0.014519757877461445
+          },
+          "5": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.48428620551117546,
+            "sd_pred_dsi": 0.014232883431647286
+          },
+          "6": {
+            "true_dsi": 0.5,
+            "mean_pred_dsi": 0.5312458147082698,
+            "sd_pred_dsi": 0.01244695919878918
+          },
+          "7": {
+            "true_dsi": 0.05,
+            "mean_pred_dsi": 0.43403318280207576,
+            "sd_pred_dsi": 0.02108588897012339
+          },
+          "8": {
+            "true_dsi": 0.35,
+            "mean_pred_dsi": 0.42346611977589826,
+            "sd_pred_dsi": 0.01686006623588138
+          },
+          "9": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.4661374716799564,
+            "sd_pred_dsi": 0.020099805030915525
+          },
+          "10": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.5422409618177417,
+            "sd_pred_dsi": 0.013707436621215008
+          },
+          "11": {
+            "true_dsi": 0.65,
+            "mean_pred_dsi": 0.5659501588915157,
+            "sd_pred_dsi": 0.01696566624460499
+          },
+          "12": {
+            "true_dsi": 0.7,
+            "mean_pred_dsi": 0.5500302428823705,
+            "sd_pred_dsi": 0.024468797424858094
+          },
+          "13": {
+            "true_dsi": 0.75,
+            "mean_pred_dsi": 0.5619345537072442,
+            "sd_pred_dsi": 0.014875917969984864
+          },
+          "14": {
+            "true_dsi": 0.8,
+            "mean_pred_dsi": 0.5741032198346683,
+            "sd_pred_dsi": 0.0226483988346073
+          },
+          "15": {
+            "true_dsi": 0.9,
+            "mean_pred_dsi": 0.5566734812581933,
+            "sd_pred_dsi": 0.030022961570853185
+          },
+          "16": {
+            "true_dsi": 1.0,
+            "mean_pred_dsi": 0.5224379258627065,
+            "sd_pred_dsi": 0.033104209463394575
+          }
+        }
+      }
+    },
+    "2": {
+      "val": {
+        "n_recordings": 170,
+        "spearman_rho": 0.8063582001554954,
+        "spearman_p": 3.6324378562823587e-40,
+        "kendall_tau": 0.6783857304643351,
+        "kendall_p": 4.3310829587951e-37,
+        "dsi_mae": 0.18062415238777743,
+        "tier_accuracy": 0.36470588235294116,
+        "tier_within_one": 0.8058823529411765,
+        "per_class": {
+          "0": {
+            "true_dsi": 0.0,
+            "mean_pred_dsi": 0.509655416007418,
+            "sd_pred_dsi": 0.05792989095723967
+          },
+          "1": {
+            "true_dsi": 0.02,
+            "mean_pred_dsi": 0.27244458204010336,
+            "sd_pred_dsi": 0.03277458868052719
+          },
+          "2": {
+            "true_dsi": 0.2,
+            "mean_pred_dsi": 0.37071511894146536,
+            "sd_pred_dsi": 0.03356489121942995
+          },
+          "3": {
+            "true_dsi": 0.3,
+            "mean_pred_dsi": 0.4507913474897879,
+            "sd_pred_dsi": 0.015303144423490808
+          },
+          "4": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.4782990668938331,
+            "sd_pred_dsi": 0.009661786982896554
+          },
+          "5": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.49379225639861335,
+            "sd_pred_dsi": 0.008393155516876947
+          },
+          "6": {
+            "true_dsi": 0.5,
+            "mean_pred_dsi": 0.49705871001869484,
+            "sd_pred_dsi": 0.01815531571565686
+          },
+          "7": {
+            "true_dsi": 0.05,
+            "mean_pred_dsi": 0.3624762326019413,
+            "sd_pred_dsi": 0.01939886017712968
+          },
+          "8": {
+            "true_dsi": 0.35,
+            "mean_pred_dsi": 0.40752223415897165,
+            "sd_pred_dsi": 0.012124705861869672
+          },
+          "9": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.5143365823272728,
+            "sd_pred_dsi": 0.01563937005849984
+          },
+          "10": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.5356493151813913,
+            "sd_pred_dsi": 0.01581487851465334
+          },
+          "11": {
+            "true_dsi": 0.65,
+            "mean_pred_dsi": 0.5484902435451486,
+            "sd_pred_dsi": 0.011479341137039712
+          },
+          "12": {
+            "true_dsi": 0.7,
+            "mean_pred_dsi": 0.5414367630914876,
+            "sd_pred_dsi": 0.02259492881039948
+          },
+          "13": {
+            "true_dsi": 0.75,
+            "mean_pred_dsi": 0.5540836169873742,
+            "sd_pred_dsi": 0.012583227037645688
+          },
+          "14": {
+            "true_dsi": 0.8,
+            "mean_pred_dsi": 0.5703578218408916,
+            "sd_pred_dsi": 0.020825864020929917
+          },
+          "15": {
+            "true_dsi": 0.9,
+            "mean_pred_dsi": 0.5503190834832544,
+            "sd_pred_dsi": 0.01611277983176945
+          },
+          "16": {
+            "true_dsi": 1.0,
+            "mean_pred_dsi": 0.5986859959075854,
+            "sd_pred_dsi": 0.041847319823850065
+          }
+        }
+      },
+      "test": {
+        "n_recordings": 340,
+        "spearman_rho": 0.550703988238823,
+        "spearman_p": 2.348245254436871e-28,
+        "kendall_tau": 0.4115621356195552,
+        "kendall_p": 6.241864727140133e-28,
+        "dsi_mae": 0.20581714668682966,
+        "tier_accuracy": 0.34411764705882353,
+        "tier_within_one": 0.6676470588235294,
+        "per_class": {
+          "0": {
+            "true_dsi": 0.0,
+            "mean_pred_dsi": 0.540285898032861,
+            "sd_pred_dsi": 0.022600068586511608
+          },
+          "1": {
+            "true_dsi": 0.02,
+            "mean_pred_dsi": 0.44144069493792804,
+            "sd_pred_dsi": 0.04331489214475081
+          },
+          "2": {
+            "true_dsi": 0.2,
+            "mean_pred_dsi": 0.40863636553750415,
+            "sd_pred_dsi": 0.021766104134841372
+          },
+          "3": {
+            "true_dsi": 0.3,
+            "mean_pred_dsi": 0.4535531308390974,
+            "sd_pred_dsi": 0.02551645102965929
+          },
+          "4": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.4620459097922035,
+            "sd_pred_dsi": 0.02483167844163395
+          },
+          "5": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.4905234164999011,
+            "sd_pred_dsi": 0.015787503471717635
+          },
+          "6": {
+            "true_dsi": 0.5,
+            "mean_pred_dsi": 0.5246704357361734,
+            "sd_pred_dsi": 0.01071042524673176
+          },
+          "7": {
+            "true_dsi": 0.05,
+            "mean_pred_dsi": 0.4321747646480629,
+            "sd_pred_dsi": 0.03337486567364562
+          },
+          "8": {
+            "true_dsi": 0.35,
+            "mean_pred_dsi": 0.40380265941339194,
+            "sd_pred_dsi": 0.02476030544678409
+          },
+          "9": {
+            "true_dsi": 0.45,
+            "mean_pred_dsi": 0.4847975306296914,
+            "sd_pred_dsi": 0.025157655191081502
+          },
+          "10": {
+            "true_dsi": 0.55,
+            "mean_pred_dsi": 0.5298713371234015,
+            "sd_pred_dsi": 0.014388026880817391
+          },
+          "11": {
+            "true_dsi": 0.65,
+            "mean_pred_dsi": 0.5558984461923526,
+            "sd_pred_dsi": 0.019534102315480605
+          },
+          "12": {
+            "true_dsi": 0.7,
+            "mean_pred_dsi": 0.5378924978884314,
+            "sd_pred_dsi": 0.022604103915937018
+          },
+          "13": {
+            "true_dsi": 0.75,
+            "mean_pred_dsi": 0.5532660950506341,
+            "sd_pred_dsi": 0.015698071067661586
+          },
+          "14": {
+            "true_dsi": 0.8,
+            "mean_pred_dsi": 0.5458344498068567,
+            "sd_pred_dsi": 0.020929008917483175
+          },
+          "15": {
+            "true_dsi": 0.9,
+            "mean_pred_dsi": 0.5348991368549025,
+            "sd_pred_dsi": 0.024979056947504567
+          },
+          "16": {
+            "true_dsi": 1.0,
+            "mean_pred_dsi": 0.49662814735051075,
+            "sd_pred_dsi": 0.033446714613655365
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "val_spearman_rho": [
+      0.8746826375856932,
+      0.04890693395119375
+    ],
+    "val_kendall_tau": [
+      0.7309536571627332,
+      0.037814248086265025
+    ],
+    "val_dsi_mae": [
+      0.1753559753508638,
+      0.0037282908278500546
+    ],
+    "val_tier_accuracy": [
+      0.3607843137254902,
+      0.005545935538718
+    ],
+    "val_tier_within_one": [
+      0.8215686274509805,
+      0.011091871077436052
+    ],
+    "test_spearman_rho": [
+      0.6617583388030205,
+      0.07857119732523471
+    ],
+    "test_kendall_tau": [
+      0.4941120647190795,
+      0.05839563525999948
+    ],
+    "test_dsi_mae": [
+      0.20047556624506457,
+      0.00417321902944045
+    ],
+    "test_tier_accuracy": [
+      0.3470588235294117,
+      0.011004874666982186
+    ],
+    "test_tier_within_one": [
+      0.6784313725490195,
+      0.0077196155627567015
+    ]
+  },
+  "test_rul_by_true_class_seed42": {
+    "0": {
+      "median_rul_years": 27.205085438225158,
+      "median_lower": 0.0,
+      "median_upper": 99.18139512932717
+    },
+    "1": {
+      "median_rul_years": 31.020468027349224,
+      "median_lower": 1.0291438439281717,
+      "median_upper": 96.39365098101213
+    },
+    "2": {
+      "median_rul_years": 36.609555214260176,
+      "median_lower": 4.362353943408801,
+      "median_upper": 94.78256795253864
+    },
+    "3": {
+      "median_rul_years": 32.99981060926136,
+      "median_lower": 2.047005542663217,
+      "median_upper": 94.38715139396177
+    },
+    "4": {
+      "median_rul_years": 28.872834371718255,
+      "median_lower": 2.5917332952863292,
+      "median_upper": 91.8609960266902
+    },
+    "5": {
+      "median_rul_years": 26.553037040366362,
+      "median_lower": 3.022143995652942,
+      "median_upper": 89.25364019976581
+    },
+    "6": {
+      "median_rul_years": 24.06911486289815,
+      "median_lower": 3.9822569970603157,
+      "median_upper": 86.0610070803362
+    },
+    "7": {
+      "median_rul_years": 31.92940117079855,
+      "median_lower": 2.923723748624762,
+      "median_upper": 92.96242670281865
+    },
+    "8": {
+      "median_rul_years": 34.1259397063027,
+      "median_lower": 3.373620567184296,
+      "median_upper": 92.5859290501592
+    },
+    "9": {
+      "median_rul_years": 28.04313738945053,
+      "median_lower": 3.0579191779376087,
+      "median_upper": 89.3764525651909
+    },
+    "10": {
+      "median_rul_years": 22.086952877268445,
+      "median_lower": 3.5591569284181177,
+      "median_upper": 87.9060684685391
+    },
+    "11": {
+      "median_rul_years": 20.850463168541253,
+      "median_lower": 2.1271441704902045,
+      "median_upper": 85.94835935901817
+    },
+    "12": {
+      "median_rul_years": 21.7641805194353,
+      "median_lower": 2.7462413259389207,
+      "median_upper": 85.84566920213746
+    },
+    "13": {
+      "median_rul_years": 20.98533140235348,
+      "median_lower": 4.814254557390883,
+      "median_upper": 83.6071408455092
+    },
+    "14": {
+      "median_rul_years": 20.490076601228488,
+      "median_lower": 1.521001110021107,
+      "median_upper": 88.9811622531889
+    },
+    "15": {
+      "median_rul_years": 22.84824286347768,
+      "median_lower": 1.524393344406884,
+      "median_upper": 90.10467185874279
+    },
+    "16": {
+      "median_rul_years": 25.635462258156068,
+      "median_lower": 0.0,
+      "median_upper": 98.27750652106457
+    }
+  },
+  "deterministic_curve": {
+    "dsi": [
+      0.0,
+      0.05,
+      0.1,
+      0.15000000000000002,
+      0.2,
+      0.25,
+      0.30000000000000004,
+      0.35000000000000003,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6000000000000001,
+      0.65,
+      0.7000000000000001,
+      0.75,
+      0.8,
+      0.8500000000000001,
+      0.9,
+      0.9500000000000001,
+      1.0
+    ],
+    "rul_years": [
+      100.0,
+      73.59024049747498,
+      64.06186336195373,
+      56.96534384140819,
+      51.09574303804622,
+      45.99701305538469,
+      41.4388702384456,
+      37.28613377515557,
+      33.45157616021515,
+      29.875104295775333,
+      26.51327538622006,
+      23.33349954159202,
+      20.31060022156268,
+      17.424658065104637,
+      14.659597968958094,
+      12.002228779241786,
+      9.441570311454662,
+      6.968369274440378,
+      4.5747431624199475,
+      2.253913108830241,
+      0.0
+    ],
+    "beta": 2.25
+  }
+}

@@ -43,7 +43,7 @@ The exact numbers between anchors are a judgement call. What matters for validat
 
 ## 3. From class probabilities to a DSI distribution
 
-For one recording the classifier (the deployed stacking ensemble) returns probabilities `p_c` over the 17 scenarios. Recording-level probabilities are the normalised geometric mean of the window probabilities, `softmax(mean_w log p_w)`, which gives the same decision as the summed log-probabilities used for recording accuracy.
+For one recording the classifier (the deployed flat ensemble, chosen on validation accuracy among simple average, validation-weighted average and stacking; see `docs/results/ensemble.md`) returns probabilities `p_c` over the 17 scenarios. Recording-level probabilities are the normalised geometric mean of the window probabilities, `softmax(mean_w log p_w)`, which gives the same decision as the summed log-probabilities used for recording accuracy.
 
 - **Point estimate:** expected DSI, `E[DSI] = sum_c p_c * DSI_c`.
 - **Distribution:** Monte Carlo with `N = 4000` draws. Each draw samples a scenario `c ~ Categorical(p)` and then `DSI = clip(DSI_c + e, 0, 1)` with `e ~ Normal(0, 0.04)`. The noise term represents uncertainty in the DSI value assigned to each scenario. The 90% interval is the 5th to 95th percentile of the draws.

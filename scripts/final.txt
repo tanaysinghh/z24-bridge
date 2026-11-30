@@ -1,0 +1,27 @@
+wavenet final/wavenet_s42 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 42 --eval-test
+wavenet final/wavenet_s1 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 1 --eval-test
+wavenet final/wavenet_s2 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 2 --eval-test
+wavenet oof/wavenet_f1 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --train-setups 3 4 5 6
+wavenet oof/wavenet_f2 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --train-setups 1 2 5 6
+wavenet oof/wavenet_f3 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --train-setups 1 2 3 4
+inceptiontime oof/inceptiontime_f1 --train-setups 3 4 5 6
+inceptiontime oof/inceptiontime_f2 --train-setups 1 2 5 6
+inceptiontime oof/inceptiontime_f3 --train-setups 1 2 3 4
+wavenet hier/wavenet_group_s42 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 42 --task group --eval-test
+wavenet hier/wavenet_Healthy_s42 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 42 --task specialist:Healthy --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Settlement_s42 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 42 --task specialist:Settlement --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Foundation_s42 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 42 --task specialist:Foundation --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Hinge_s42 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 42 --task specialist:Hinge --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Tendon_s42 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 42 --task specialist:Tendon --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_group_s1 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 1 --task group --eval-test
+wavenet hier/wavenet_Healthy_s1 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 1 --task specialist:Healthy --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Settlement_s1 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 1 --task specialist:Settlement --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Foundation_s1 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 1 --task specialist:Foundation --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Hinge_s1 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 1 --task specialist:Hinge --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Tendon_s1 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 1 --task specialist:Tendon --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_group_s2 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 2 --task group --eval-test
+wavenet hier/wavenet_Healthy_s2 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 2 --task specialist:Healthy --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Settlement_s2 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 2 --task specialist:Settlement --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Foundation_s2 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 2 --task specialist:Foundation --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Hinge_s2 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 2 --task specialist:Hinge --crops-per-segment 10 --eval-test
+wavenet hier/wavenet_Tendon_s2 --data z24_ch22-26_w2000_s1000 --lr 3e-3 --seed 2 --task specialist:Tendon --crops-per-segment 10 --eval-test

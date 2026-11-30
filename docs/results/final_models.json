@@ -1,0 +1,341 @@
+{
+  "seeds": [
+    42,
+    1,
+    2
+  ],
+  "class_names": [
+    "Reference 1",
+    "Settlement system installed",
+    "Pier -20 mm",
+    "Pier -40 mm",
+    "Pier -80 mm",
+    "Pier -95 mm",
+    "Foundation tilt",
+    "Reference 2",
+    "Spalling 12 m2",
+    "Spalling 24 m2",
+    "Landslide",
+    "Concrete hinge failure",
+    "2 anchor heads failed",
+    "4 anchor heads failed",
+    "2 tendons ruptured",
+    "4 tendons ruptured",
+    "6 tendons ruptured"
+  ],
+  "summary": {
+    "wavenet": {
+      "val_window_acc": [
+        67.29411764705883,
+        2.3899057231674656
+      ],
+      "val_segment_acc": [
+        76.86274509803921,
+        1.38648388467951
+      ],
+      "val_window_macro_f1": [
+        66.50534756004821,
+        2.9992568464665457
+      ],
+      "val_segment_macro_f1": [
+        74.88567793231319,
+        2.122142340383296
+      ],
+      "test_window_acc": [
+        27.745098039215687,
+        4.437008389087056
+      ],
+      "test_segment_acc": [
+        30.784313725490197,
+        5.35010339201657
+      ],
+      "test_window_macro_f1": [
+        24.955562803210814,
+        3.466602721449675
+      ],
+      "test_segment_macro_f1": [
+        26.675470517475105,
+        4.2899687566839635
+      ]
+    },
+    "inceptiontime": {
+      "val_window_acc": [
+        54.98039215686274,
+        0.14673166222642792
+      ],
+      "val_segment_acc": [
+        67.84313725490195,
+        2.9346332445285834
+      ],
+      "val_window_macro_f1": [
+        53.13350028079267,
+        0.36434875988708104
+      ],
+      "val_segment_macro_f1": [
+        66.13673049743998,
+        2.937777878680593
+      ],
+      "test_window_acc": [
+        34.52941176470588,
+        0.844276476141606
+      ],
+      "test_segment_acc": [
+        43.8235294117647,
+        1.6810223724982618
+      ],
+      "test_window_macro_f1": [
+        33.335893475108655,
+        0.7211644337398758
+      ],
+      "test_segment_macro_f1": [
+        40.49586558792931,
+        1.141516638665748
+      ]
+    },
+    "minirocket": {
+      "val_window_acc": [
+        37.490196078431374,
+        0.6395884874627495
+      ],
+      "val_segment_acc": [
+        46.470588235294116,
+        0.9605842128561448
+      ],
+      "val_window_macro_f1": [
+        35.95920652994979,
+        0.664151346373548
+      ],
+      "val_segment_macro_f1": [
+        43.88794109286564,
+        1.0077353926003119
+      ],
+      "test_window_acc": [
+        23.0,
+        0.12707334702760467
+      ],
+      "test_segment_acc": [
+        28.235294117647058,
+        0.8658589084635153
+      ],
+      "test_window_macro_f1": [
+        22.249092773251977,
+        0.09628935063218415
+      ],
+      "test_segment_macro_f1": [
+        26.584089685895975,
+        0.8713025695979736
+      ]
+    }
+  },
+  "review2_baseline": {
+    "wavenet": {
+      "val_window_acc": [
+        58.627450980392155,
+        0.7461293172721718
+      ],
+      "val_segment_acc": [
+        70.7843137254902,
+        1.2087086280331307
+      ],
+      "val_window_macro_f1": [
+        57.21570843201423,
+        1.0978933782752198
+      ],
+      "val_segment_macro_f1": [
+        69.12425998607425,
+        2.571247073243308
+      ],
+      "test_window_acc": [
+        39.372549019607845,
+        0.23692247007048
+      ],
+      "test_segment_acc": [
+        45.78431372549019,
+        0.36682915556607265
+      ],
+      "test_window_macro_f1": [
+        37.748246538130076,
+        0.151154045258077
+      ],
+      "test_segment_macro_f1": [
+        42.35955882973543,
+        0.8435389498938904
+      ]
+    },
+    "inceptiontime": {
+      "val_window_acc": [
+        54.98039215686274,
+        0.14673166222642792
+      ],
+      "val_segment_acc": [
+        67.84313725490195,
+        2.9346332445285834
+      ],
+      "val_window_macro_f1": [
+        53.13350028079267,
+        0.36434875988708104
+      ],
+      "val_segment_macro_f1": [
+        66.13673049743998,
+        2.937777878680593
+      ],
+      "test_window_acc": [
+        34.52941176470588,
+        0.844276476141606
+      ],
+      "test_segment_acc": [
+        43.8235294117647,
+        1.6810223724982618
+      ],
+      "test_window_macro_f1": [
+        33.335893475108655,
+        0.7211644337398758
+      ],
+      "test_segment_macro_f1": [
+        40.49586558792931,
+        1.141516638665748
+      ]
+    },
+    "minirocket": {
+      "val_window_acc": [
+        29.49019607843137,
+        0.36367131354885085
+      ],
+      "val_segment_acc": [
+        36.86274509803922,
+        2.269771941723574
+      ],
+      "val_window_macro_f1": [
+        25.71594380754198,
+        0.7360730695500708
+      ],
+      "val_segment_macro_f1": [
+        32.010217980482174,
+        2.6765063269912295
+      ],
+      "test_window_acc": [
+        19.254901960784313,
+        0.26452426594572687
+      ],
+      "test_segment_acc": [
+        27.35294117647059,
+        1.2707334702760515
+      ],
+      "test_window_macro_f1": [
+        18.158743762590465,
+        0.26661827198278126
+      ],
+      "test_segment_macro_f1": [
+        25.128591616705194,
+        1.097585821187694
+      ]
+    }
+  },
+  "models": {
+    "wavenet": {
+      "name": "WaveNet",
+      "parameters": 229137,
+      "in_channels": 5,
+      "config": {
+        "data": "z24_ch22-26_w2000_s1000",
+        "epochs": 80,
+        "lr": 0.003,
+        "weight_decay": 0.01,
+        "dropout": 0.1,
+        "jitter": 0.0,
+        "scale": 0.0,
+        "time_warp": 0.0,
+        "mixup": 0.0,
+        "label_smoothing": 0.1,
+        "crops_per_segment": 5
+      },
+      "train_minutes_seed42": 7.761600979999882,
+      "best_epoch_seed42": 39,
+      "test_recall_segment_seed42": [
+        0.15,
+        0.15,
+        0.6,
+        0.6,
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        0.8,
+        0.4,
+        0.4,
+        0.85,
+        0.3,
+        0.0,
+        0.0,
+        0.55,
+        0.5
+      ]
+    },
+    "inceptiontime": {
+      "name": "InceptionTime",
+      "parameters": 493681,
+      "in_channels": 1,
+      "config": {
+        "data": "z24_ch22_w2000_s1000",
+        "epochs": 80,
+        "lr": 0.001,
+        "weight_decay": 0.01,
+        "dropout": 0.0,
+        "label_smoothing": 0.1,
+        "crops_per_segment": 5
+      },
+      "train_minutes_seed42": 11.311816301666658,
+      "best_epoch_seed42": 64,
+      "test_recall_segment_seed42": [
+        0.0,
+        0.0,
+        1.0,
+        0.35,
+        0.75,
+        0.8,
+        1.0,
+        0.9,
+        0.15,
+        0.15,
+        0.65,
+        0.15,
+        0.05,
+        0.1,
+        0.0,
+        0.35,
+        0.9
+      ]
+    },
+    "minirocket": {
+      "name": "MiniRocket",
+      "parameters": 169949,
+      "in_channels": 5,
+      "config": {
+        "data": "z24_ch22-26_w2000_s1000",
+        "alpha_mode": "loso",
+        "ridge_alpha": 3162.2776601683795
+      },
+      "train_minutes_seed42": 3.0410529900000256,
+      "best_epoch_seed42": null,
+      "test_recall_segment_seed42": [
+        0.2,
+        0.0,
+        0.3,
+        0.85,
+        0.4,
+        0.55,
+        0.25,
+        0.05,
+        0.85,
+        0.15,
+        0.15,
+        0.45,
+        0.45,
+        0.0,
+        0.0,
+        0.3,
+        0.0
+      ]
+    }
+  }
+}
