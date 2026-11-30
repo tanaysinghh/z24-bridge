@@ -114,7 +114,7 @@ export function DsiScale({ value, lower, upper, tiers }: { value: number; lower:
         <rect x={sx(lower)} y={14} width={Math.max(sx(upper) - sx(lower), 2)} height={18} rx="3" fill="none" className="stroke-ink" strokeWidth="1.2" strokeDasharray="3 2" />
         <path d={`M${sx(value) - 7},2 L${sx(value) + 7},2 L${sx(value)},13 Z`} className="fill-ink" />
         {[0, 0.5, 1].map((v) => (
-          <text key={v} x={Math.min(Math.max(sx(v), 8), W - 8)} y={H} textAnchor="middle" fontSize="11" className="fill-faint font-mono">
+          <text key={v} x={sx(v)} y={H} textAnchor={v === 0 ? 'start' : v === 1 ? 'end' : 'middle'} fontSize="11" className="fill-faint font-mono">
             {v.toFixed(1)}
           </text>
         ))}
