@@ -301,7 +301,8 @@ function Banner() {
   if (dsi < MAX_DSI - 1e-9 || tour) return null
   return (
     <div className="glass banner" role="status">
-      <b>Illustrative visualisation.</b> DSI 1 is the end-of-service threshold of the degradation model, not a predicted collapse. The fall is choreographed with a physics engine for illustration{phase === 'falling' && slowmo ? ' · slow motion' : ''}.
+      <b>Illustrative visualisation.</b> DSI 1 is the end-of-service threshold of the degradation model, not a predicted collapse.{' '}
+      {phase === 'idle' ? 'Replay collapse shows the illustrated end-of-service sequence.' : `The fall is choreographed with a physics engine for illustration${phase === 'falling' && slowmo ? ' · slow motion' : ''}.`}
     </div>
   )
 }
