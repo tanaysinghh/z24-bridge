@@ -96,6 +96,8 @@ export default function App() {
   const run = useCallback(
     async (job: Job) => {
       lastJob.current = job
+      const quality = useStore.getState().quality
+      if (quality !== 'low') useStore.getState().setQuality('low')
       setBusy(true)
       setError(null)
       setReady(null)
@@ -113,6 +115,7 @@ export default function App() {
         setError(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Something went wrong.')
       } finally {
         setBusy(false)
+        if (quality !== 'low') useStore.getState().setQuality(quality)
       }
     },
     [reduced, setApi, setPrediction],

@@ -107,12 +107,15 @@ const clamp = (v: number) => Math.min(MAX_DSI, Math.max(0, v))
 function initialQuality(): Quality {
   try {
     const coarse = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 760
-    const gl = document.createElement('canvas').getContext('webgl2')
-    const info = gl?.getExtension('WEBGL_debug_renderer_info')
-    const r = info ? String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''
     if (coarse) return 'low'
-    if (/intel|uhd|iris|mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(r)) return 'medium'
-    return 'high'
+    const gl = document.createElement('canvas').getContext('webgl2')
+    if (!gl) return 'low'
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const r = (info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '') + ' ' + String(gl.getParameter(gl.RENDERER))
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    if (/swiftshader|llvmpipe|software/i.test(r)) return 'low'
+    if (/nvidia|geforce|rtx|gtx|quadro|radeon rx|radeon pro/i.test(r)) return 'high'
+    return 'medium'
   } catch {
     return 'medium'
   }
