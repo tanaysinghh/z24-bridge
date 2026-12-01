@@ -6,4 +6,6 @@ export const anim = {
   slideM: 0,
   tendonLoss: 0,
   spall: 0,
+  ruptured: 0,
+  anchorsShown: 0,
 }

@@ -17,7 +17,8 @@ Files were downloaded from `https://dl.polyhaven.org/file/ph-assets/...` on 2026
 
 - Crack masks, stains, weathering streaks, the survey grid, dust and debris are generated procedurally in shaders or canvas at runtime.
 - The bridge, terrain, A1 highway and vehicles are modelled in code (`web/src/scene/`) from the dimensions in `docs/dataset.md` plus the assumptions logged in `docs/decisions.md`.
-- `web/public/hero-still.jpg` (WebGL fallback) is a frame rendered from this app's own 3D scene.
+- `web/public/hero-still.jpg` (WebGL fallback and dashboard preview) and `web/public/landing.jpg` (landing page background) are frames rendered from this app's own 3D scene.
+- The river crossing scene (bridge, banks, water surface, foam, ripples, splashes and deck lighting) is modelled and shaded in code (`web/src/scene/Crossing.tsx`, `web/src/scene/CrossingEnv.tsx`). It reuses the CC0 textures listed above and adds no new third-party asset.
 
 ## Fonts and icons
 

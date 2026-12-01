@@ -8,7 +8,9 @@ import { GROUP_NAMES, R, shortName, tierIndex } from '../data/results'
 import { useStore } from '../state/store'
 import { SectionHead, TIER_HEX, TierBadge } from '../ui/primitives'
 
-export type Job = { kind: 'sample'; id: string } | { kind: 'file'; file: File; fs?: number }
+import type { Job } from '../diagnosis'
+
+export type { Job }
 
 const pct = (x: number, d = 1) => `${(100 * x).toFixed(d)}%`
 
@@ -323,8 +325,7 @@ function Summary({ p, sampleId }: { p: Prediction; sampleId: string | null }) {
   )
 }
 
-export function Diagnose({ samples, samplesError, onRun, busy, error }: { samples: SampleIndex | null; samplesError: string | null; onRun: (j: Job) => void; busy: boolean; error: string | null }) {
-  const prediction = useStore((s) => s.prediction)
+export function Diagnose({ samples, samplesError, onRun, busy, error, prediction }: { samples: SampleIndex | null; samplesError: string | null; onRun: (j: Job) => void; busy: boolean; error: string | null; prediction: Prediction | null }) {
   const sampleId = useStore((s) => s.sampleId)
   const [tab, setTab] = useState<'samples' | 'upload'>('samples')
   const [chosen, setChosen] = useState<string | null>(null)
@@ -332,7 +333,7 @@ export function Diagnose({ samples, samplesError, onRun, busy, error }: { sample
   return (
     <section className="section" id="diagnose" aria-labelledby="diagnose-h">
       <SectionHead kicker="01 · Diagnose" title="Run a diagnosis" id="diagnose-h">
-        Pick one of the held-out test recordings or upload your own. The bridge above moves into the predicted state, and every panel below links back to it.
+        Pick one of the held-out test recordings or upload your own. The bridge above plays the predicted damage, then marks the affected elements, and every panel below links back to it.
       </SectionHead>
       <div className="grid" style={{ gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 7fr)', gap: 16 }} data-stack>
         <div className="panel card" style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
