@@ -105,31 +105,6 @@ export function parseCatalog(datasetMd: string, rulMd: string): Catalog {
   }
 }
 
-export type PartId = 'abutL' | 'abutR' | 'pierA' | 'pierB' | 'hinge' | 'span1' | 'span2' | 'span3' | 'tendons'
-
-export type PartInfo = { title: string; body: string }
-
-const list = (xs: number[], unit = '') => {
-  const s = xs.map((x) => `${x}${unit}`)
-  return s.length > 1 ? `${s.slice(0, -1).join(', ')} and ${s[s.length - 1]}` : s.join('')
-}
-
-export function partInfo(c: Catalog): Record<PartId, PartInfo> {
-  const [s1, s2, s3] = c.spans
-  const n = c.totalTendons
-  return {
-    abutL: { title: 'Abutment', body: `End support. The tendon anchor heads sit at the deck ends; ${c.anchors ? `the tests failed up to ${c.anchors} of them` : 'failed anchors'} loosen the prestress along the whole girder.` },
-    abutR: { title: 'Abutment', body: 'End support on the embankment. In the landslide scenario the ground at the abutment moved, so this support lost some of its fixity.' },
-    pierA: { title: 'Koppigen pier', body: `Lowered in steps of ${list(c.settlements, ' mm')}, then lifted again with a tilted foundation. A sinking support pushes load into the deck and changes how it bends.` },
-    pierB: { title: 'Utzenstorf pier', body: 'Not damaged in the tests. It keeps holding the main span while the other support moves.' },
-    hinge: { title: 'Concrete hinge', body: 'Connection between the deck and the Koppigen pier, position illustrative. When it fails, a gap opens and the deck loses that restraint.' },
-    span1: { title: `Side span${s1 ? `, ${s1} m` : ''}`, body: 'Cracks and a change in curvature here mean lost bending stiffness, which lowers the natural frequencies the models listen for.' },
-    span2: { title: `Main span${s2 ? `, ${s2} m` : ''}`, body: `The longest span. ${c.spalling.length ? `Soffit spalling (${list(c.spalling, ' m²')}), ` : ''}flexural cracks and sag reduce its stiffness and shift the first bending mode.` },
-    span3: { title: `Side span${s3 ? `, ${s3} m` : ''}`, body: 'Cracks and a change in curvature here mean lost bending stiffness, which lowers the natural frequencies the models listen for.' },
-    tendons: { title: `Post-tensioning tendons${n ? `, ${n}` : ''}`, body: `Steel tendons that keep the concrete girder in compression. ${c.ruptures.length ? `The tests ruptured ${list(c.ruptures)} of ${n}; ` : ''}each lost tendon removes prestress and stiffness.` },
-  }
-}
-
 export function damageLabels(d: DamageState, c: Catalog) {
   const out: string[] = []
   if (d.settle > 0.5) out.push(`Pier lowered ${Math.round(d.settle)} mm`)

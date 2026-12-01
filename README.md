@@ -4,9 +4,9 @@ AI-assisted structural health monitoring of the Z24 bridge (KU Leuven Progressiv
 
 | | |
 |---|---|
-| Web app | https://vibradiagnose.vercel.app |
-| API | https://vibradiagnose-api.onrender.com ([interactive docs](https://vibradiagnose-api.onrender.com/docs)) |
-| Project dashboard | https://vibradiagnose.streamlit.app |
+| Web app, 3D console and results explorer | https://vibradiagnose.vercel.app |
+| API (same origin) | https://vibradiagnose.vercel.app/health ([interactive docs](https://vibradiagnose.vercel.app/docs)) |
+| Results explorer (former dashboard) | https://vibradiagnose.vercel.app/dashboard |
 
 ## Results
 
@@ -40,10 +40,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    U[Browser] --> W["React + Vite + Tailwind<br/>Vercel static site"]
-    W -->|"HTTPS, CORS"| API["FastAPI on Render<br/>onnxruntime + numpy"]
+    U[Browser] --> W["web service<br/>React + Three.js 3D console<br/>results explorer"]
+    U -->|"same origin /api, /health"| API["api service<br/>FastAPI Vercel function<br/>onnxruntime + numpy"]
     API --> ART["deploy/artifacts<br/>24 ONNX networks, 3 MiniRocket models,<br/>ensemble weights, 34 test samples"]
-    S["Streamlit dashboard"] --> R["docs/results/*.json"]
+    R["docs/results/*.json"] -->|"read at build time"| W
 ```
 
 Training runs on PyTorch (GPU). For deployment every network is exported to ONNX and MiniRocket is re-implemented in numpy (bit-identical to sktime), so the API needs neither PyTorch nor the dataset.
@@ -60,8 +60,9 @@ Training runs on PyTorch (GPU). For deployment every network is exported to ONNX
 | `src/rul.py`, `src/rul_evaluate.py` | Damage Severity Index, RUL model, ordering validation |
 | `src/export/build_artifacts.py` | Builds `deploy/artifacts` (ONNX, weights, samples, metrics) |
 | `api/` | FastAPI service, inference engine, tests |
-| `web/` | React web application |
-| `dashboard/` | Streamlit project dashboard |
+| `web/` | React web application: 3D console (`web/src/scene`), diagnosis, results explorer |
+| `dashboard/` | Retired Streamlit dashboard (superseded by the results explorer, kept unchanged) |
+| `vercel.json` | Vercel Services: the `web` and `api` services and their routes |
 | `docs/` | Dataset, experiments, results, decisions, RUL method, literature review |
 | `scripts/` | Experiment queues |
 | `data/`, `models/` | Dataset and checkpoints, not tracked |
@@ -126,9 +127,9 @@ npm install
 npm run dev
 ```
 
-The frontend reads the API URL from `VITE_API_URL` (default `http://localhost:8000`).
+The Vite dev server proxies `/api`, `/health` and `/docs` to `http://127.0.0.1:8000` (override with `VD_API_PROXY`), so the app always calls the API on its own origin, as it does on Vercel. `VITE_API_BASE` can point a build at another API origin.
 
-Both interfaces share one design system (`web/src/design/tokens.css`) and one illustrative bridge engine (`web/src/bridge/`). Scenario names, DSIs and tiers for the bridge are parsed from `docs/dataset.md` and `docs/rul_method.md`. After changing anything in `web/src/bridge/`, rebuild the dashboard's copy with `npm run build:bridge` (writes `dashboard/assets/vd-bridge.js`). The multi-channel signal viewer reads `web/public/samples/signals/`, exported from `deploy/artifacts/samples.npz` by `python scripts/export_web_signals.py`. Design decisions are in `docs/decisions.md` (section "Interface overhaul").
+The 3D console lives in `web/src/scene/` (React Three Fiber). Scenario names, DSIs, tiers, spans and the tendon count are parsed from `docs/dataset.md` and `docs/rul_method.md`; the results explorer reads `docs/results` at build time through `web/plugins/results.ts`. The multi-channel signal viewer reads `web/public/samples/signals/`, exported from `deploy/artifacts/samples.npz` by `python scripts/export_web_signals.py`. `?motion=reduce` forces the reduced-motion path and `?nogl` the WebGL fallback. Design decisions are in `docs/decisions.md` (sections "Interface overhaul" and "Single Vercel product"), asset licences in `docs/asset_licenses.md`.
 
 ## API
 
@@ -149,11 +150,10 @@ A prediction returns the ensemble class probabilities, each base model's vote an
 
 | Component | Host | Configuration |
 |---|---|---|
-| Web app | Vercel project `vibradiagnose`, root `web/`, framework Vite | `VITE_API_URL=https://vibradiagnose-api.onrender.com` |
-| API | Render web service `vibradiagnose-api` (free plan, Singapore), Python 3.12 | `render.yaml`: `pip install -r api/requirements.txt`, `cd api && uvicorn main:app`; `ALLOWED_ORIGINS` sets CORS |
-| Dashboard | Streamlit Community Cloud, `dashboard/app.py` | redeploys on push to `main` |
+| Web app | Vercel project `vibradiagnose`, service `web` (root `web/`, Vite) | none; the app calls the API on its own origin |
+| API | Same Vercel project, service `api` (root `api/`, FastAPI, Python 3.12, `maxDuration` 120 s) | build copies `deploy/artifacts` into the function with `scripts/bundle_artifacts.py` |
 
-The Vercel web project and the Render service are linked to this repository and redeploy on every push to `main`. The API loads its models from `deploy/artifacts/` (13 MB of ONNX networks, MiniRocket weights and test samples), so it needs neither PyTorch nor the dataset. Render's free plan sleeps after 15 idle minutes, so the first request after a pause takes about a minute while the service wakes up. No database is used: the app is stateless.
+One Vercel project serves both, defined in `vercel.json` (Vercel Services): `/api/*`, `/health`, `/docs` and `/openapi.json` go to the API, everything else to the web app. It redeploys on every push to `main`. Measured on Vercel: cold `/health` about 4 s, a diagnosis 5-7 s, peak memory 370 MB, unzipped function 272 MB (`docs/decisions.md`, W1-W5). The API needs neither PyTorch nor the dataset and no database is used. `render.yaml` still describes the former Render service, which can run the same code unchanged.
 
 ## Limitations
 
@@ -165,7 +165,9 @@ The Vercel web project and the Render service are linked to this repository and 
 - **Known confusions.** Neighbouring stages of the same damage type (2 vs 4 ruptured tendons, 2 vs 4 failed anchor heads, 12 vs 24 m² spalling) are often confused, and the first reference measurement is frequently predicted as late tendon damage, most likely because of temperature effects that are not compensated.
 - **Inferred metadata.** The mirror of the dataset has no channel locations or scenario names; both were inferred and are documented in `docs/dataset.md`.
 - **Reference sensors required.** The full model needs the five fixed reference sensors 22-26 of the Z24 layout. Channel 22 alone runs the single-sensor fallback, which is less accurate (its test score is in `docs/results/v2_comparison.md`).
-- **Slow first request.** The free Render instance sleeps when idle loads 27 networks (24 ONNX, 3 MiniRocket) and runs 15 of them per request on a small CPU share, so a diagnosis takes several seconds and the first one after a pause can take about a minute.
+- **Upload size.** Vercel accepts request bodies up to 4.5 MB, below the API's own 10 MB limit; larger CSVs should be saved as .npy or shortened. The app checks this before uploading.
+- **First request after a pause.** A new serverless instance needs a few seconds to start, and the first diagnosis on it also loads the networks it needs.
+- **The 3D bridge is illustrative.** Geometry beyond the spans and tendon count (skew, widths, depths, clearance) is assumed, displacements are exaggerated, and the collapse is a choreographed physics illustration of the end-of-service threshold, not a structural simulation (`docs/decisions.md`, W7-W9).
 - **Validation is one setup.** All v2 choices rest on setup 7 alone, and its scores use weights fitted on it, so validation figures are optimistic; only the test columns are a fair estimate.
 
 ## Documentation

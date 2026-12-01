@@ -1,6 +1,8 @@
-export const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:8000'
-export const DASHBOARD_URL = 'https://vibradiagnose.streamlit.app'
+export const API_URL = ((import.meta.env.VITE_API_BASE as string | undefined) ?? '').replace(/\/$/, '')
 export const REPO_URL = 'https://github.com/tanaysinghh/z24-bridge'
+export const MAX_BODY_BYTES = 4.5 * 1024 * 1024
+
+export type Health = { status: string; models_loaded: number; ensemble: string; artifact_version: string; uptime_s: number }
 
 export type ClassProb = { label: number; name: string; group: string; probability: number }
 
@@ -141,6 +143,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  health: () => request<Health>('/health'),
   samples: () => request<SampleIndex>('/api/samples'),
   metrics: () => request<Metrics>('/api/metrics'),
   predictSample: (id: string) => request<Prediction>(`/api/samples/${encodeURIComponent(id)}/prediction`),

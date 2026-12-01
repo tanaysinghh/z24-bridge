@@ -2,48 +2,60 @@
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --color-ink: #0f172a;
-  --color-ink-2: #334155;
-  --color-muted: #475569;
-  --color-faint: #64748b;
-  --color-line: #e2e8f0;
-  --color-line-2: #cbd5e1;
-  --color-surface: #ffffff;
-  --color-surface-2: #f8fafc;
-  --color-surface-3: #f1f5f9;
+  --color-bg-0: #05070a;
+  --color-bg-1: #0a0e14;
+  --color-bg-2: #0f141c;
+  --color-bg-3: #151c27;
+  --color-bg-4: #1c2533;
+  --color-glass: rgb(12 17 25 / 0.72);
+  --color-glass-strong: rgb(9 13 19 / 0.9);
 
-  --color-accent: #1d4ed8;
-  --color-accent-strong: #1e40af;
-  --color-accent-soft: #eff4ff;
-  --color-accent-line: #c7d7fe;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-2: rgb(255 255 255 / 0.14);
+  --color-line-3: rgb(255 255 255 / 0.22);
 
-  --color-good: #0f766e;
-  --color-good-soft: #effaf8;
-  --color-good-line: #b7e4dc;
-  --color-warn: #c2410c;
-  --color-warn-soft: #fff6ef;
-  --color-warn-line: #fbd5bb;
+  --color-ink: #e8edf4;
+  --color-ink-2: #c3ccd8;
+  --color-muted: #94a0b2;
+  --color-faint: #7a8698;
 
-  --color-tier-0: #0f766e;
-  --color-tier-1: #4d7c0f;
-  --color-tier-2: #a16207;
-  --color-tier-3: #c2410c;
-  --color-tier-4: #b91c1c;
+  --color-accent: #5cc8e6;
+  --color-accent-strong: #8ad9ef;
+  --color-accent-ink: #04141a;
+  --color-accent-soft: rgb(92 200 230 / 0.12);
+  --color-accent-line: rgb(92 200 230 / 0.38);
 
-  --color-steel: #94a3b8;
-  --color-ground: #e7e5e4;
-  --color-ground-line: #a8a29e;
+  --color-good: #4cc39a;
+  --color-good-soft: rgb(76 195 154 / 0.12);
+  --color-bad: #f06a6a;
+  --color-bad-soft: rgb(240 106 106 / 0.12);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --color-tier-0: #4cc39a;
+  --color-tier-1: #a9c95e;
+  --color-tier-2: #e4b84a;
+  --color-tier-3: #f0904a;
+  --color-tier-4: #f06a6a;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.03);
-  --shadow-lift: 0 8px 24px -12px rgb(15 23 42 / 0.18), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+  --color-blueprint: #0b1a2c;
+  --color-blueprint-line: #6cb8e0;
 
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.8);
+  --shadow-pop: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -20px rgb(0 0 0 / 0.9);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --duration-fast: 160ms;
   --duration-base: 240ms;
   --duration-slow: 420ms;
+
+  --z-hud: 10;
+  --z-content: 20;
+  --z-nav: 40;
+  --z-panel: 50;
+  --z-palette: 100;
+  --z-toast: 1000;
 }

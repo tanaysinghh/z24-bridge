@@ -21,6 +21,6 @@
   },
   "include": [
     "vite.config.ts",
-    "vite.bridge.config.ts"
+    "plugins"
   ]
 }
