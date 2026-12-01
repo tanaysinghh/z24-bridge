@@ -1273,7 +1273,7 @@ table.data td {
 .tour-card {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  top: calc(var(--nav-h) + 12px);
   transform: translateX(-50%);
   z-index: var(--z-palette);
   width: min(640px, calc(100vw - 32px));

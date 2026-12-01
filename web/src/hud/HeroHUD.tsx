@@ -297,7 +297,8 @@ function Banner() {
   const dsi = useStore((s) => s.dsi)
   const phase = useStore((s) => s.collapsePhase)
   const slowmo = useStore((s) => s.slowmo)
-  if (dsi < MAX_DSI - 1e-9) return null
+  const tour = useStore((s) => s.tour)
+  if (dsi < MAX_DSI - 1e-9 || tour) return null
   return (
     <div className="glass banner" role="status">
       <b>Illustrative visualisation.</b> DSI 1 is the end-of-service threshold of the degradation model, not a predicted collapse. The fall is choreographed with a physics engine for illustration{phase === 'falling' && slowmo ? ' · slow motion' : ''}.

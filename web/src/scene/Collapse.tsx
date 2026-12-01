@@ -142,6 +142,10 @@ export function Collapse() {
   }, [])
 
   useEffect(() => {
+    if (dsi > 0.85) void import('cannon-es')
+  }, [dsi])
+
+  useEffect(() => {
     if (atEnd) return
     sim.current = null
     bits.forEach((b) => (b.alive = false))
@@ -244,7 +248,6 @@ export function Collapse() {
         debris.current!.setMatrixAt(i, m)
       })
       debris.current.instanceMatrix.needsUpdate = true
-      debris.current.visible = phase !== 'idle'
     }
     if (dust.current) {
       puffs.forEach((p, i) => {
@@ -268,7 +271,7 @@ export function Collapse() {
 
   return (
     <group>
-      <instancedMesh ref={debris} args={[undefined, undefined, DEBRIS]} castShadow frustumCulled={false} visible={false}>
+      <instancedMesh ref={debris} args={[undefined, undefined, DEBRIS]} castShadow frustumCulled={false}>
         <dodecahedronGeometry args={[0.6, 0]} />
         <meshStandardMaterial color="#9b968d" roughness={1} flatShading />
       </instancedMesh>
