@@ -579,10 +579,10 @@ function V2({ l }: { l: L }) {
   const b = R.baseline
   const v = R.v2
   const rows: [string, number, number, number][] = [
-    ['17 classes, per 60 s recording', b.segment[0] / 100, v.test.segment, v.test16.segment],
-    [`17 classes, per ${R.prep.windowSeconds} s window`, b.window[0] / 100, v.test.window, v.test16.window],
-    ['Damage group from flat ensemble, per recording', b.group[0] / 100, v.test.group, v.test16.group],
-    ['Relaxed: within adjacent severity, per recording', b.adjacent[0] / 100, v.test.adjacent, v.test16.adjacent],
+    ['17 classes, per 60 s recording', b.segment[0], v.test.segment, v.test16.segment],
+    [`17 classes, per ${R.prep.windowSeconds} s window`, b.window[0], v.test.window, v.test16.window],
+    ['Damage group from flat ensemble, per recording', b.group[0], v.test.group, v.test16.group],
+    ['Relaxed: within adjacent severity, per recording', b.adjacent[0], v.test.adjacent, v.test16.adjacent],
     ['Hierarchical Stage 1, per recording', b.stage1[0] / 100, v.hierarchy.stage1, v.hierarchy.stage1_16],
     ['Hierarchical end to end, per recording', b.endToEnd[0] / 100, v.hierarchy.endToEnd, v.hierarchy.endToEnd_16],
   ]
@@ -594,8 +594,8 @@ function V2({ l }: { l: L }) {
         Every choice made on validation setup {rangeText(setupsOf('Validation'))}; the final models were refitted on setups 1-{rangeText(setupsOf('Validation'))} and evaluated once on test setups {test}.
       </p>
       <div className="grid g4">
-        <Stat label="v2 ensemble · per recording" value={`${f1(100 * v.test.segment)}%`} note={`baseline-v1 ${f1(b.segment[0])}%`} hl />
-        <Stat label="v2 ensemble · per window" value={`${f1(100 * v.test.window)}%`} note={`baseline-v1 ${f1(b.window[0])}%`} />
+        <Stat label="v2 ensemble · per recording" value={`${f1(100 * v.test.segment)}%`} note={`baseline-v1 ${f1(100 * b.segment[0])}%`} hl />
+        <Stat label="v2 ensemble · per window" value={`${f1(100 * v.test.window)}%`} note={`baseline-v1 ${f1(100 * b.window[0])}%`} />
         <Stat label="Damage group · Stage 1" value={`${f1(100 * v.hierarchy.stage1)}%`} note={`baseline-v1 ${f1(b.stage1[0])}%`} />
         <Stat label="Within adjacent severity" value={`${f1(100 * v.test.adjacent)}%`} note="Relaxed metric, not 17-class" />
       </div>
