@@ -80,10 +80,17 @@ class MiniRocketModel:
 
 class SeedEnsemble:
     def __init__(self, spec):
-        cls = MiniRocketModel if spec["type"] == "minirocket" else OnnxModel
-        self.members = [cls(ARTIFACTS_DIR / f) for f in spec["files"]]
+        self.cls = MiniRocketModel if spec["type"] == "minirocket" else OnnxModel
+        self.files = list(spec["files"])
         self.channels = spec["channels"]
         self.temperature = spec.get("temperature", 1.0)
+        self._members = None
+
+    @property
+    def members(self):
+        if self._members is None:
+            self._members = [self.cls(ARTIFACTS_DIR / f) for f in self.files]
+        return self._members
 
     def logp(self, windows):
         return seed_average([m.scores(windows) for m in self.members], self.temperature)
@@ -98,15 +105,21 @@ class Engine:
         self.stage1 = SeedEnsemble(h["stage1"])
         self.specialists = {g: SeedEnsemble(s) for g, s in h["specialists"].items()}
         self.fallback = self.manifest.get("fallback")
-        with np.load(ARTIFACTS_DIR / self.manifest["samples"]["file"]) as f:
-            self.samples = {k: f[k] for k in f.files}
+        self._samples = None
         self.sample_index = json.loads((ARTIFACTS_DIR / self.manifest["samples"]["index"]).read_text(encoding="utf-8"))
         specs = list(self.manifest["models"].values()) + [h["stage1"]] + list(h["specialists"].values())
         self.required_channels = sorted({c for spec in specs for c in spec["channels"]})
 
     @property
+    def samples(self):
+        if self._samples is None:
+            with np.load(ARTIFACTS_DIR / self.manifest["samples"]["file"]) as f:
+                self._samples = {k: f[k] for k in f.files}
+        return self._samples
+
+    @property
     def n_networks(self):
-        return sum(len(m.members) for m in self.models.values()) + len(self.stage1.members) + sum(len(s.members) for s in self.specialists.values())
+        return sum(len(m.files) for m in self.models.values()) + len(self.stage1.files) + sum(len(s.files) for s in self.specialists.values())
 
     def select(self, windows, labels, channels):
         missing = [c for c in channels if c not in labels]

@@ -1,4 +1,5 @@
 import json
+import os
 import time
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -25,6 +26,12 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+if os.environ.get("VERCEL_ENV") == "preview":
+    from diag import router as diag_router
+
+    app.include_router(diag_router)
 
 
 @app.exception_handler(InputError)
