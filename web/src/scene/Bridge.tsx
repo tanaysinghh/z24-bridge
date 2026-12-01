@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { ThreeElements, ThreeEvent } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
@@ -6,18 +6,18 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { live, useStore } from '../state/store'
 import type { PartId } from '../state/store'
-import { DECK_D, DECK_SOFFIT, DECK_TOP, DECK_W, HALF, MID, N_SEG, PIER_K, PIER_U, SECTION_HOLE, SECTION_OUTER, SEG, SKEW, SPANS, SUPPORTS, TENDONS } from './dims'
-import { GU, dispAt, patch, setHighlight, setXray } from './materials'
-import { damageParams } from './damage'
+import { DECK_D, DECK_SOFFIT, DECK_TOP, DECK_W, HALF, MID, N_SEG, PIER_K, PIER_U, SECTION_HOLE, SECTION_OUTER, SEG, SKEW, SPANS, SUPPORTS } from './dims'
+import { dispAt, patch, setHighlight, setXray } from './materials'
 import { anim } from './anim'
 import type { Patched } from './materials'
+import { deckRegistry } from './registry'
+import { Tendons, tendonLayout } from './Tendons'
+import type { TendonGeo } from './Tendons'
+import { GhostOutline } from './Ghost'
 
 export const DECK_Y = DECK_TOP - DECK_D / 2
 
-export const deckRegistry = {
-  meshes: [] as THREE.InstancedMesh[],
-  rest: Float32Array.from({ length: N_SEG }, (_, i) => -HALF + SEG * (i + 0.5)),
-}
+export const REST = Float32Array.from({ length: N_SEG }, (_, i) => -HALF + SEG * (i + 0.5))
 
 export function partForX(x: number): PartId {
   if (x < SUPPORTS[1]) return 'span1'
@@ -66,7 +66,7 @@ function curbGeometry() {
 }
 
 function withRest(g: THREE.BufferGeometry) {
-  g.setAttribute('aRestX', new THREE.InstancedBufferAttribute(deckRegistry.rest, 1))
+  g.setAttribute('aRestX', new THREE.InstancedBufferAttribute(REST, 1))
   return g
 }
 
@@ -164,14 +164,16 @@ function Deck({ mats }: { mats: Mats }) {
     const m = new THREE.Matrix4()
     const list = refs.current.filter(Boolean) as THREE.InstancedMesh[]
     for (const mesh of list) {
-      for (let i = 0; i < N_SEG; i++) mesh.setMatrixAt(i, m.makeTranslation(deckRegistry.rest[i], DECK_Y, 0))
+      for (let i = 0; i < N_SEG; i++) mesh.setMatrixAt(i, m.makeTranslation(REST[i], DECK_Y, 0))
       mesh.instanceMatrix.needsUpdate = true
       mesh.computeBoundingSphere()
       mesh.frustumCulled = false
     }
     deckRegistry.meshes = list
+    deckRegistry.rest = REST
+    deckRegistry.y = DECK_Y
   }, [])
-  const handlers = pickHandlers((e) => partForX(deckRegistry.rest[e.instanceId ?? 0]))
+  const handlers = pickHandlers((e) => partForX(REST[e.instanceId ?? 0]))
   const items: [THREE.BufferGeometry, THREE.Material, boolean][] = [
     [geos.girder, mats.deck, true],
     [geos.curb, mats.curb, true],
@@ -191,7 +193,7 @@ function DeckEdges() {
   const geo = useMemo(() => {
     const base = new THREE.EdgesGeometry(sectionGeometry(), 25)
     const all: THREE.BufferGeometry[] = []
-    for (let i = 0; i < N_SEG; i++) all.push(base.clone().translate(deckRegistry.rest[i], DECK_Y, 0))
+    for (let i = 0; i < N_SEG; i++) all.push(base.clone().translate(REST[i], DECK_Y, 0))
     return mergeGeometries(all)!
   }, [])
   const mat = useMemo(() => patch(new THREE.LineBasicMaterial({ color: '#7cc4e8', transparent: true, opacity: 0.9 }), { deform: true }), [])
@@ -352,14 +354,6 @@ function Slump() {
   )
 }
 
-export function tendonLayout(i: number) {
-  const side = i < TENDONS / 2 ? -1 : 1
-  const j = i % (TENDONS / 2)
-  const row = Math.floor(j / 2)
-  const col = j % 2
-  return { side, row, col }
-}
-
 export function tendonY(x: number, row: number) {
   const high = DECK_TOP - 0.3 - row * 0.09
   const low = DECK_SOFFIT + 0.14 + row * 0.08
@@ -379,137 +373,26 @@ export function tendonY(x: number, row: number) {
   return high - (high - low) * Math.sin(Math.PI * m)
 }
 
-export const RUPTURE_ORDER = [0, TENDONS / 2, 3, TENDONS / 2 + 3, 5, TENDONS / 2 + 5, 1, TENDONS / 2 + 1]
-
-function Tendons({ ruptured, anchors, visible }: { ruptured: number; anchors: number; visible: boolean }) {
-  const data = useMemo(() => {
-    return Array.from({ length: TENDONS }, (_, i) => {
-      const { side, row, col } = tendonLayout(i)
-      const z = side * (2.42 + (col ? 0.08 : -0.08))
-      const pts: THREE.Vector3[] = []
-      for (let x = -HALF + 0.1; x <= HALF - 0.1 + 1e-6; x += 1) pts.push(new THREE.Vector3(x, tendonY(x, row), z))
-      const curve = new THREE.CatmullRomCurve3(pts)
-      const geo = new THREE.TubeGeometry(curve, 160, 0.035, 6, false)
-      const cut = MID + 1.5 + (i % 5) * 0.9
-      const mat = patch(new THREE.MeshStandardMaterial({ color: '#9fb4c6', metalness: 0.7, roughness: 0.35, emissive: '#5cc8e6', emissiveIntensity: 0.25 }), { deform: true })
-      const gap = { value: 0 }
-      mat.onBeforeCompile = ((orig) => (shader: THREE.WebGLProgramParametersWithUniforms, r: THREE.WebGLRenderer) => {
-        orig(shader, r)
-        shader.uniforms.uGapX = { value: cut }
-        shader.uniforms.uGap = gap
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGapX; uniform float uGap;').replace('transformed.y += vdDisp(vdX);', 'transformed.y += vdDisp(vdX) - 0.18 * uGap * exp(-pow((vdX - uGapX) / 1.4, 2.0));')
-        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uGapX; uniform float uGap;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (abs(vVd.x - uGapX) < uGap * 0.7) discard;\n if (vVd.x > uCutX + 0.01) discard;')
-      })(mat.onBeforeCompile)
-      mat.customProgramCacheKey = () => 'vd-tendon'
-      return { geo, mat, gap, cut, z, row }
-    })
-  }, [])
-  const flash = useRef<THREE.PointLight>(null)
-  const prev = useRef(0)
-  const flashAt = useRef({ t: -10, x: 0, z: 0 })
-  useFrame((st, dt) => {
-    const order = RUPTURE_ORDER.slice(0, ruptured)
-    data.forEach((d, i) => {
-      const broken = order.includes(i)
-      d.gap.value = THREE.MathUtils.damp(d.gap.value, broken ? 1 : 0, 6, dt)
-      d.mat.color.set(broken ? '#f06a6a' : '#9fb4c6')
-      d.mat.emissive.set(broken ? '#f06a6a' : '#5cc8e6')
-    })
-    if (ruptured > prev.current) {
-      const d = data[RUPTURE_ORDER[ruptured - 1]]
-      flashAt.current = { t: st.clock.elapsedTime, x: d.cut, z: d.z }
-    }
-    prev.current = ruptured
-    if (flash.current) {
-      const age = st.clock.elapsedTime - flashAt.current.t
-      flash.current.intensity = age < 0.6 ? 60 * (1 - age / 0.6) : 0
-      flash.current.position.set(flashAt.current.x, DECK_SOFFIT + 0.3, flashAt.current.z)
-    }
-  })
-  return (
-    <group visible={visible}>
-      {data.map((d, i) => (
-        <mesh key={i} geometry={d.geo} material={d.mat} {...pickHandlers('tendons')} />
-      ))}
-      <pointLight ref={flash} color="#ffb070" distance={8} intensity={0} />
-      <Anchors failed={anchors} />
-    </group>
-  )
+export const Z24_TENDONS: TendonGeo = {
+  half: HALF,
+  step: 1,
+  radius: 0.035,
+  profile: tendonY,
+  zOf: (i) => {
+    const { side, col } = tendonLayout(i)
+    return side * (2.42 + (col ? 0.08 : -0.08))
+  },
+  cutOf: (i) => MID + 1.5 + (i % 5) * 0.9,
+  gapW: 1,
+  flashY: DECK_SOFFIT + 0.3,
+  flashDist: 1,
+  anchorR: 0.09,
+  anchorDrop: 0.18,
 }
 
-function Anchors({ failed }: { failed: number }) {
-  const items = useMemo(
-    () =>
-      Array.from({ length: TENDONS }, (_, i) => {
-        const { side, row, col } = tendonLayout(i)
-        return { y: tendonY(-HALF + 0.1, row), z: side * (2.42 + (col ? 0.08 : -0.08)) }
-      }),
-    [],
-  )
-  return (
-    <group>
-      {items.map((a, i) => {
-        const bad = RUPTURE_ORDER.slice(0, failed).includes(i)
-        return (
-          <group key={i}>
-            <mesh position={[-HALF - 0.04 - (bad ? 0.18 : 0), a.y, a.z]} rotation={[0, 0, Math.PI / 2 + (bad ? 0.4 : 0)]} {...pickHandlers('anchorsK')}>
-              <cylinderGeometry args={[0.09, 0.11, 0.14, 10]} />
-              <meshStandardMaterial color={bad ? '#f06a6a' : '#b8c2cc'} emissive={bad ? '#f06a6a' : '#000000'} emissiveIntensity={bad ? 0.8 : 0} metalness={0.7} roughness={0.35} />
-            </mesh>
-            <mesh position={[HALF + 0.04, a.y, a.z]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.09, 0.11, 0.14, 10]} />
-              <meshStandardMaterial color="#b8c2cc" metalness={0.7} roughness={0.35} />
-            </mesh>
-          </group>
-        )
-      })}
-    </group>
-  )
-}
+const SECTION_GEO = sectionGeometry()
 
-function Ghost() {
-  const prediction = useStore((s) => s.prediction)
-  const ghost = useStore((s) => s.ghost)
-  const geo = useMemo(() => {
-    const g = sectionGeometry()
-    const all: THREE.BufferGeometry[] = []
-    for (let i = 0; i < N_SEG; i++) all.push(new THREE.EdgesGeometry(g, 25).translate(deckRegistry.rest[i], DECK_Y, 0))
-    return mergeGeometries(all)!
-  }, [])
-  const mat = useMemo(() => {
-    const m = new THREE.LineBasicMaterial({ color: '#4cc39a', transparent: true, opacity: 0.55, depthTest: false })
-    const u = { uS: { value: 0 }, uT: { value: 0 }, uH: { value: 0 }, uL: { value: 0 } }
-    m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, GU, u)
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\nuniform vec4 uSup; uniform float uS; uniform float uT; uniform float uH; uniform float uL;`)
-        .replace(
-          '#include <begin_vertex>',
-          `vec3 transformed = vec3(position);
- float x = position.x;
- float k1 = smoothstep(uSup.x, uSup.y, x) * (1.0 - smoothstep(uSup.y, uSup.z, x));
- float m = clamp((x - uSup.y) / (uSup.z - uSup.y), 0.0, 1.0);
- transformed.y += -uS * k1 - uL * (1.0 - smoothstep(uSup.x, uSup.y, x)) - uH * (1.0 - smoothstep(uSup.x, uSup.x + 7.0, x)) - uT * 0.9 * sin(3.14159265 * m);`,
-        )
-    }
-    m.userData.u = u
-    return m
-  }, [])
-  const truth = prediction?.truth
-  const show = ghost && !!truth && truth.label !== prediction?.prediction.label
-  useEffect(() => {
-    if (!truth) return
-    const d = damageParams(truth.label, truth.defined_dsi)
-    const u = mat.userData.u
-    u.uS.value = d.settleM
-    u.uT.value = d.tendonLoss
-    u.uH.value = d.hingeGap
-    u.uL.value = d.slideM
-  }, [truth, mat])
-  return <lineSegments geometry={geo} material={mat} visible={show} renderOrder={10} raycast={() => null} />
-}
-
-export function Bridge({ mats, d, xray, tendons, reduced }: { mats: Mats; d: { tendons: number; anchors: number; equip: number }; xray: number; tendons: boolean; reduced: boolean }) {
+export function Bridge({ mats, equip, xray, tendons, layer, reduced }: { mats: Mats; equip: number; xray: number; tendons: boolean; layer: boolean; reduced: boolean }) {
   const xr = useRef(0)
   const blueprint = useStore((s) => s.blueprint)
   const hoverPart = useStore((s) => s.hoverPart)
@@ -540,10 +423,10 @@ export function Bridge({ mats, d, xray, tendons, reduced }: { mats: Mats; d: { t
     <group>
       <Deck mats={mats} />
       <DeckEdges />
-      <Ghost />
+      <GhostOutline section={SECTION_GEO} rest={REST} y={DECK_Y} dispK={1} haunch={false} />
       <Pier x={PIER_K} mat={mats.pier} part="pierK" damaged blueprint={blueprint} />
       <Pier x={PIER_U} mat={mats.pierU} part="pierU" damaged={false} blueprint={blueprint} />
-      <Jacks visible={d.equip > 0.5} />
+      <Jacks visible={equip > 0.5} />
       <EndColumns x={SUPPORTS[0] + 0.6} mat={mats.cols} part="colsK" damaged blueprint={blueprint} />
       <EndColumns x={SUPPORTS[3] - 0.6} mat={mats.colsU} part="colsU" damaged={false} blueprint={blueprint} />
       <Abutment x={SUPPORTS[0]} dir={-1} mat={mats.abut} part="abutK" damaged blueprint={blueprint} />
@@ -551,7 +434,7 @@ export function Bridge({ mats, d, xray, tendons, reduced }: { mats: Mats; d: { t
       <ApproachSlab x={SUPPORTS[0]} dir={-1} mat={mats.approach} part="approachK" damaged blueprint={blueprint} />
       <ApproachSlab x={SUPPORTS[3]} dir={1} mat={mats.approachU} part="approachU" damaged={false} blueprint={blueprint} />
       <Slump />
-      <Tendons ruptured={d.tendons} anchors={d.anchors} visible={tendons && collapse === 'idle'} />
+      <Tendons geo={Z24_TENDONS} visible={(tendons || layer) && collapse === 'idle'} layer={layer && !tendons} />
     </group>
   )
 }

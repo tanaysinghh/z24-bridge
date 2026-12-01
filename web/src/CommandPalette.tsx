@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { catalog } from './bridge/catalog'
-import { TIMES, useStore, VIEWS } from './state/store'
-import { TABS } from './sections/Results'
-import type { TabId } from './sections/Results'
+import { DETAILS, SCENES, TIMES, useStore, VIEWS } from './state/store'
+import { TABS } from './tabs'
+import type { TabId } from './tabs'
+import { navigate } from './router'
+import { cancelSequence, replaySequence, resetAll, skipSequence } from './diagnosis'
 
 type Item = { id: string; label: string; kind: string; run: () => void }
 
-export function CommandPalette({ goTo, setTab, startDemo }: { goTo: (id: string) => void; setTab: (t: TabId) => void; startDemo: () => void }) {
+export function CommandPalette({ goApp, goDashboard }: { goApp: (id: string) => void; goDashboard: (t?: TabId) => void }) {
   const open = useStore((s) => s.palette)
   const setOpen = useStore((s) => s.setPalette)
   const [q, setQ] = useState('')
@@ -15,27 +17,38 @@ export function CommandPalette({ goTo, setTab, startDemo }: { goTo: (id: string)
   const listRef = useRef<HTMLUListElement>(null)
   const items = useMemo<Item[]>(() => {
     const st = () => useStore.getState()
+    const onApp = (fn: () => void) => () => {
+      cancelSequence()
+      fn()
+      goApp('console')
+    }
     return [
+      { id: 'p-home', label: 'Landing page', kind: 'Page', run: () => navigate('/') },
+      { id: 'p-dash', label: 'Results dashboard', kind: 'Page', run: () => goDashboard() },
+      { id: 'p-app', label: 'Interactive app', kind: 'Page', run: () => goApp('console') },
       ...[
         ['console', 'Bridge console'],
         ['diagnose', 'Run a diagnosis'],
         ['signal', 'Signal and spectrum'],
         ['council', 'Model council'],
-        ['results', 'Results explorer'],
-      ].map(([id, label]) => ({ id: `s-${id}`, label, kind: 'Section', run: () => goTo(id) })),
-      ...TABS.map(([id, label]) => ({ id: `t-${id}`, label: `Results · ${label}`, kind: 'Results', run: () => (setTab(id), goTo('results')) })),
-      ...catalog.scenarios.map((s) => ({ id: `c-${s.label}`, label: `${String(s.label).padStart(2, '0')} · ${s.name}`, kind: `DSI ${s.dsi.toFixed(2)}`, run: () => (st().setScenario(s.label), goTo('console')) })),
-      ...VIEWS.map((v) => ({ id: `v-${v.id}`, label: `View · ${v.label}`, kind: `Key ${v.key}`, run: () => (st().setView(v.id), goTo('console')) })),
-      ...TIMES.map((t) => ({ id: `d-${t.id}`, label: `Time of day · ${t.label}`, kind: 'Lighting', run: () => st().setTime(t.id) })),
-      { id: 'a-demo', label: 'Start the guided demo (about 90 s)', kind: 'Action', run: startDemo },
-      { id: 'a-blue', label: 'Toggle blueprint mode', kind: 'Key B', run: () => st().toggleBlueprint() },
-      { id: 'a-xray', label: 'Toggle X-ray (tendons)', kind: 'Key X', run: () => st().toggleXray() },
-      { id: 'a-amb', label: 'Play or pause ambient motion', kind: 'Space', run: () => st().setAmbient(!st().ambient) },
-      { id: 'a-reset', label: 'Reset the scene', kind: 'Key R', run: () => st().resetScene() },
-      { id: 'a-collapse', label: 'Replay the end-of-service collapse', kind: 'Key C', run: () => (st().replayCollapse(), goTo('console')) },
+      ].map(([id, label]) => ({ id: `s-${id}`, label: `App · ${label}`, kind: 'Section', run: () => goApp(id) })),
+      ...TABS.map(([id, label]) => ({ id: `t-${id}`, label: `Dashboard · ${label}`, kind: 'Results', run: () => goDashboard(id) })),
+      ...SCENES.map((s) => ({ id: `sc-${s.id}`, label: `Scene · ${s.label}`, kind: s.hint, run: onApp(() => st().setScene(s.id)) })),
+      ...DETAILS.map((d) => ({ id: `dl-${d.id}`, label: `Detail · ${d.label}`, kind: 'Key D', run: onApp(() => st().setDetail(d.id)) })),
+      ...catalog.scenarios.map((s) => ({ id: `c-${s.label}`, label: `${String(s.label).padStart(2, '0')} · ${s.name}`, kind: `DSI ${s.dsi.toFixed(2)}`, run: onApp(() => st().setScenario(s.label)) })),
+      ...VIEWS.map((v) => ({ id: `v-${v.id}`, label: `View · ${v.label}`, kind: `Key ${v.key}`, run: onApp(() => st().setView(v.id)) })),
+      ...TIMES.map((t) => ({ id: `d-${t.id}`, label: `Time of day · ${t.label}`, kind: 'Lighting', run: onApp(() => st().setTime(t.id)) })),
+      { id: 'a-demo', label: 'Start the guided demo (about 90 s)', kind: 'Action', run: () => st().setTour(true) },
+      { id: 'a-replayseq', label: 'Replay the diagnosis sequence', kind: 'Action', run: () => (goApp('console'), replaySequence()) },
+      { id: 'a-skip', label: 'Skip the running sequence', kind: 'Esc', run: skipSequence },
+      { id: 'a-blue', label: 'Toggle blueprint mode', kind: 'Key B', run: onApp(() => st().toggleBlueprint()) },
+      { id: 'a-xray', label: 'Toggle X-ray (tendons)', kind: 'Key X', run: onApp(() => st().toggleXray()) },
+      { id: 'a-amb', label: 'Play or pause traffic and ambient motion', kind: 'Space', run: () => st().setAmbient(!st().ambient) },
+      { id: 'a-reset', label: 'Reset the scene', kind: 'Key R', run: onApp(resetAll) },
+      { id: 'a-collapse', label: 'Replay the end-of-service collapse', kind: 'Key C', run: onApp(() => st().replayCollapse()) },
       { id: 'a-slow', label: 'Toggle slow motion', kind: 'Action', run: () => st().setSlowmo(!st().slowmo) },
     ]
-  }, [goTo, setTab, startDemo])
+  }, [goApp, goDashboard])
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean)
     return items.filter((i) => words.every((w) => `${i.label} ${i.kind}`.toLowerCase().includes(w))).slice(0, 60)
@@ -64,7 +77,7 @@ export function CommandPalette({ goTo, setTab, startDemo }: { goTo: (id: string)
           ref={input}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Jump to a section, scenario, view or action…"
+          placeholder="Jump to a page, section, scene, scenario, view or action…"
           aria-label="Search commands"
           role="combobox"
           aria-expanded="true"

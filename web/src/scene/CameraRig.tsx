@@ -1,85 +1,30 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { CameraControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei'
+import { CameraControls, PerspectiveCamera } from '@react-three/drei'
 import CameraControlsImpl from 'camera-controls'
 import * as THREE from 'three'
 import { live, useStore } from '../state/store'
-import type { PartId, View } from '../state/store'
-import { DECK_SOFFIT, DECK_TOP, HALF, HINGE_X, MID, PIER_K, PIER_U, SPALL_CENTER, SUPPORTS } from './dims'
+import type { PartId, Pose, V3, View } from '../state/store'
+import { sceneDef } from './defs'
+import type { SceneDef } from './defs'
 import { focusKind } from './damage'
 import { GU } from './materials'
 
-type V3 = [number, number, number]
-export type Pose = { pos: V3; target: V3; fov: number; ortho?: number }
+export const FOV_O = 2.4
 
-export const POSES: Record<Exclude<View, 'tour' | 'focus'>, Pose> = {
-  aerial: { pos: [-62, 52, 58], target: [0, 2, 0], fov: 38 },
-  plan: { pos: [0, 400, 0.01], target: [0, 0, 0], fov: 36, ortho: 96 },
-  side: { pos: [0, 4.2, 400], target: [0, 4.2, 0], fov: 36, ortho: 74 },
-  front: { pos: [-50, 10.5, 0.01], target: [0, 6.0, 0], fov: 34 },
-  rear: { pos: [50, 10.5, 0.01], target: [0, 6.0, 0], fov: 34 },
-  obliqueL: { pos: [-44, 13, 50], target: [2, 4.5, 0], fov: 38 },
-  obliqueR: { pos: [44, 13, -50], target: [-2, 4.5, 0], fov: 38 },
-  section: { pos: [400, DECK_TOP - 0.6, 0.01], target: [0, DECK_TOP - 0.6, 0], fov: 36, ortho: 12.5 },
-  under: { pos: [-11.5, 1.5, 6.2], target: [4, DECK_SOFFIT, -0.8], fov: 60 },
+export function focusPose(def: SceneDef, label: number): Pose {
+  return def.focus[focusKind(label)]
 }
 
-export const HERO: Pose = { pos: [-41, 11.5, 39], target: [3, 4.2, 0], fov: 40 }
-export const LOW: Pose = { pos: [-60, 2.6, 50], target: [0, 8.2, 0], fov: 38 }
-const INTRO: Pose = { pos: [-230, 110, 250], target: [0, 4, 0], fov: 36 }
-
-export function focusPose(label: number): Pose {
-  switch (focusKind(label)) {
-    case 'pier':
-      return { pos: [PIER_K - 11, 3.4, 15], target: [PIER_K, 3.2, 0], fov: 40 }
-    case 'tilt':
-      return { pos: [PIER_K - 9, 2.0, -14], target: [PIER_K, 2.6, 0], fov: 40 }
-    case 'spall':
-      return { pos: [-10.5, 1.5, 7], target: [SPALL_CENTER, DECK_SOFFIT, 0], fov: 58 }
-    case 'slide':
-      return { pos: [SUPPORTS[0] - 30, 12, -26], target: [SUPPORTS[0] - 5, 2.5, -4], fov: 40 }
-    case 'hinge':
-      return { pos: [HINGE_X + 7, 2.6, 11], target: [HINGE_X, DECK_SOFFIT - 0.4, 0], fov: 40 }
-    case 'anchors':
-      return { pos: [-HALF - 7, DECK_TOP + 1.4, 7.5], target: [-HALF, DECK_TOP - 0.6, 0], fov: 42 }
-    case 'tendons':
-      return { pos: [MID - 6, DECK_TOP + 7, 21], target: [MID + 1, DECK_TOP - 0.8, 0], fov: 40 }
-    default:
-      return POSES.aerial
-  }
+export function partPose(def: SceneDef, part: PartId): Pose {
+  return def.parts[part]
 }
 
-export const PART_POSES: Record<PartId, Pose> = {
-  abutK: { pos: [SUPPORTS[0] - 20, 7, 22], target: [SUPPORTS[0], 3, 0], fov: 40 },
-  abutU: { pos: [SUPPORTS[3] + 20, 7, -22], target: [SUPPORTS[3], 3, 0], fov: 40 },
-  colsK: { pos: [HINGE_X + 8, 2.8, 12], target: [HINGE_X, 3, 0], fov: 40 },
-  colsU: { pos: [SUPPORTS[3] - 8.6, 2.8, -12], target: [SUPPORTS[3] - 0.6, 3, 0], fov: 40 },
-  pierK: { pos: [PIER_K - 11, 3.6, 15], target: [PIER_K, 3.2, 0], fov: 40 },
-  pierU: { pos: [PIER_U + 11, 3.6, -15], target: [PIER_U, 3.2, 0], fov: 40 },
-  span1: { pos: [(SUPPORTS[0] + PIER_K) / 2 - 6, 9, 22], target: [(SUPPORTS[0] + PIER_K) / 2, 5.5, 0], fov: 40 },
-  span2: { pos: [MID - 4, 10, 34], target: [MID, 5.5, 0], fov: 40 },
-  span3: { pos: [(PIER_U + SUPPORTS[3]) / 2 + 6, 9, -22], target: [(PIER_U + SUPPORTS[3]) / 2, 5.5, 0], fov: 40 },
-  tendons: { pos: [MID - 6, DECK_TOP + 7, 21], target: [MID + 1, DECK_TOP - 0.8, 0], fov: 40 },
-  anchorsK: { pos: [-HALF - 7, DECK_TOP + 1.4, 7.5], target: [-HALF, DECK_TOP - 0.6, 0], fov: 42 },
-  approachK: { pos: [SUPPORTS[0] - 16, DECK_TOP + 4, 12], target: [SUPPORTS[0] - 3, DECK_TOP, 0], fov: 40 },
-  approachU: { pos: [SUPPORTS[3] + 16, DECK_TOP + 4, -12], target: [SUPPORTS[3] + 3, DECK_TOP, 0], fov: 40 },
-  highway: { pos: [26, 2.2, -36], target: [0, 3, 0], fov: 44 },
+export function viewPose(def: SceneDef, view: View, scenario: number): Pose {
+  if (view === 'focus') return focusPose(def, scenario)
+  if (view === 'tour') return def.tour[0]
+  return def.poses[view]
 }
-
-const TOUR: Pose[] = [
-  { pos: [-120, 40, 120], target: [0, 4, 0], fov: 34 },
-  { pos: [-60, 9, 46], target: [-10, 5, 0], fov: 38 },
-  { pos: [-18, 1.6, 14], target: [-6, 5.4, 0], fov: 52 },
-  { pos: [-4, 1.4, 2.5], target: [12, DECK_SOFFIT, -1], fov: 60 },
-  { pos: [20, 2.4, -14], target: [8, 5, 0], fov: 46 },
-  { pos: [52, 12, -40], target: [0, 5, 0], fov: 38 },
-  { pos: [70, 30, 30], target: [0, 4, 0], fov: 36 },
-  { pos: [-40, 22, 70], target: [0, 4, 0], fov: 36 },
-  { pos: [-120, 40, 120], target: [0, 4, 0], fov: 34 },
-]
-const TOUR_SECONDS = 42
-
-const ease = (t: number) => 1 - Math.pow(1 - t, 3)
 
 export function fitPose(p: Pose, aspect: number): Pose {
   if (p.ortho || aspect >= 1.2) return p
@@ -87,76 +32,129 @@ export function fitPose(p: Pose, aspect: number): Pose {
   const t = new THREE.Vector3(...p.target)
   const pos = new THREE.Vector3(...p.pos).sub(t).multiplyScalar(k).add(t)
   pos.y = Math.max(1.6, pos.y)
-  return { ...p, pos: pos.toArray() as [number, number, number] }
+  return { ...p, pos: pos.toArray() as V3 }
 }
-const v = (a: V3) => new THREE.Vector3(...a)
 
-type Tween = { from: Pose; to: Pose; t: number; dur: number; toOrtho: boolean }
+const v = (a: V3) => new THREE.Vector3(...a)
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+const halfTan = (fov: number) => Math.tan(THREE.MathUtils.degToRad(fov / 2))
+
+type CamState = { target: THREE.Vector3; quat: THREE.Quaternion; h: number; fov: number; draft: number; cut: number; depth: number }
+
+const BACK = new THREE.Vector3(0, 0, 1)
+const dirOf = (q: THREE.Quaternion) => BACK.clone().applyQuaternion(q)
+
+function lookQuat(pos: THREE.Vector3, target: THREE.Vector3) {
+  const d = pos.clone().sub(target).normalize()
+  const up = Math.abs(d.y) > 0.995 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0)
+  const m = new THREE.Matrix4().lookAt(pos, target, up)
+  return new THREE.Quaternion().setFromRotationMatrix(m)
+}
+type Tween = { a: CamState; b: CamState; t: number; dur: number; ortho: number; view: View; section: 0 | 1 | -1; ease: (t: number) => number; annotSet: boolean; fade0: number }
+
+function stateFromPose(p: Pose, aspect: number): CamState {
+  const target = v(p.target)
+  const pos = v(p.pos)
+  const r = Math.max(0.5, pos.distanceTo(target))
+  const quat = lookQuat(pos, target)
+  if (p.ortho) return { target, quat, h: p.ortho / aspect, fov: FOV_O, draft: 1, cut: p.cut ?? 14, depth: p.depth ?? 5200 }
+  return { target, quat, h: 2 * r * halfTan(p.fov), fov: p.fov, draft: 0, cut: p.cut ?? 14, depth: 5200 }
+}
+
+function travel(a: CamState, b: CamState, scale: number) {
+  const angle = a.quat.angleTo(b.quat)
+  const zoom = Math.abs(Math.log(b.h / a.h))
+  const move = a.target.distanceTo(b.target) / scale
+  return Math.min(2.9, Math.max(0.95, 0.85 + 0.42 * angle + 0.3 * zoom + 0.018 * move + (a.draft !== b.draft ? 0.45 : 0)))
+}
 
 export function CameraRig({ reduced }: { reduced: boolean }) {
-  const { size, gl } = useThree()
+  const { size, gl, raycaster } = useThree()
   const controls = useRef<CameraControls>(null)
   const persp = useRef<THREE.PerspectiveCamera>(null)
-  const orthoCam = useRef<THREE.OrthographicCamera>(null)
-  const [ortho, setOrtho] = useState(false)
+  const orthoOn = useRef(false)
   const view = useStore((s) => s.view)
   const viewNonce = useStore((s) => s.viewNonce)
   const selectedPart = useStore((s) => s.selectedPart)
   const scenario = useStore((s) => s.scenario)
+  const flight = useStore((s) => s.flight)
+  const sceneId = useStore((s) => s.scene)
+  const def = sceneDef(sceneId)
   const tween = useRef<Tween | null>(null)
+  const cur = useRef<CamState | null>(null)
   const tourT = useRef(-1)
   const lastInput = useRef(performance.now())
   const shakeOff = useRef(new THREE.Vector3())
   const scrollBase = useRef<Pose | null>(null)
   const lastScroll = useRef(0)
-  const orthoWidth = useRef(0)
   const intro = useRef(true)
   const pendingInit = useRef(false)
+  const orthoInfo = useRef({ cut: 14, h: 1, depth: 5200 })
   const clip = useMemo(() => new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.02), [])
+  const sectionCut = useRef(0)
+  const lastFrame = useRef(performance.now())
+  const firstScene = useRef(sceneId)
+  const aspect = () => size.width / size.height
 
-  const current = (): Pose => {
-    const cam = persp.current!
+  const liveState = (): CamState => {
+    if (tween.current && cur.current) return { ...cur.current, target: cur.current.target.clone(), quat: cur.current.quat.clone() }
     const t = new THREE.Vector3()
     controls.current?.getTarget(t)
-    return { pos: cam.position.toArray() as V3, target: t.toArray() as V3, fov: cam.fov }
+    const cam = persp.current!
+    if (orthoOn.current) return { target: t, quat: cam.quaternion.clone(), h: 2 * cam.position.distanceTo(t) * halfTan(FOV_O), fov: FOV_O, draft: 1, cut: orthoInfo.current.cut, depth: orthoInfo.current.depth }
+    const r = cam.position.distanceTo(t)
+    return { target: t, quat: cam.quaternion.clone(), h: 2 * r * halfTan(cam.fov), fov: cam.fov, draft: live.draft, cut: orthoInfo.current.cut, depth: 5200 }
   }
 
-  const goTo = (to: Pose, dur = 1.7) => {
+  const applyPersp = (s: CamState) => {
+    const cam = persp.current!
+    const r = s.h / (2 * halfTan(s.fov))
+    const dir = dirOf(s.quat)
+    cam.position.copy(s.target).addScaledVector(dir, r)
+    const minY = def.id === 'crossing' ? 2 : 1.2
+    if (s.draft < 0.5 && cam.position.y < minY) cam.position.y = minY
+    cam.quaternion.copy(s.quat)
+    cam.up.set(0, 1, 0)
+    cam.fov = s.fov
+    const keep = def.half * (def.id === 'crossing' ? 2.6 : 3.2)
+    const base = Math.max(0.4, r - keep)
+    cam.near = Math.max(0.4, THREE.MathUtils.lerp(base, Math.max(base, r - s.cut), Math.pow(s.draft, 0.6)))
+    cam.far = s.depth < 5200 ? THREE.MathUtils.lerp(Math.max(7000, r + 5200), r + s.depth, Math.pow(s.draft, 2)) : Math.max(7000, r + 5200)
+    cam.updateProjectionMatrix()
+    live.draft = s.draft
+  }
+
+  const goTo = (to: Pose, targetView: View, dur?: number, ease = easeInOut) => {
     if (!persp.current) return
     tourT.current = -1
-    let from = current()
-    if (ortho && orthoCam.current) {
-      const oc = orthoCam.current
-      const t = new THREE.Vector3()
-      controls.current?.getTarget(t)
-      const dirV = oc.position.clone().sub(t).normalize()
-      const width = (oc.right - oc.left) / oc.zoom
-      const fov = 3
-      const dist = width / 2 / Math.tan(THREE.MathUtils.degToRad(fov / 2)) / (size.width / size.height)
-      from = { pos: t.clone().addScaledVector(dirV, dist).toArray() as V3, target: t.toArray() as V3, fov }
-      persp.current.position.set(...from.pos)
-      persp.current.fov = fov
-      persp.current.updateProjectionMatrix()
-      setOrtho(false)
+    const a = liveState()
+    if (orthoOn.current) {
+      orthoOn.current = false
+      applyPersp(a)
     }
-    let dest = fitPose(to, size.width / size.height)
-    if (to.ortho) {
-      const fov = 3
-      const dirV = v(to.pos).sub(v(to.target)).normalize()
-      const aspect = size.width / size.height
-      const dist = to.ortho / 2 / Math.tan(THREE.MathUtils.degToRad(fov / 2)) / aspect
-      dest = { pos: v(to.target).addScaledVector(dirV, dist).toArray() as V3, target: to.target, fov, ortho: to.ortho }
-    }
-    tween.current = { from, to: dest, t: 0, dur: reduced ? 0 : dur, toOrtho: !!to.ortho }
+    const fitted = fitPose(to, aspect())
+    const b = stateFromPose(fitted, aspect())
+    if (!to.ortho && a.draft > 0) b.cut = a.cut
+    const fromSection = useStore.getState().annotView === 'section' || sectionCut.current > 0.01
+    const toSection = targetView === 'section'
+    const d = reduced ? 0 : (dur ?? travel(a, b, def.widthK))
+    tween.current = { a, b, t: 0, dur: d, ortho: to.ortho ?? 0, view: targetView, section: toSection ? 1 : fromSection ? -1 : 0, ease, annotSet: false, fade0: live.annotAlpha }
+    cur.current = { ...a }
     if (controls.current) controls.current.enabled = false
   }
 
   useEffect(() => {
     if (!persp.current) return
     if (intro.current && !reduced) {
-      persp.current.position.set(...INTRO.pos)
-      persp.current.lookAt(...INTRO.target)
-      tween.current = { from: INTRO, to: fitPose(HERO, size.width / size.height), t: 0, dur: 4.6, toOrtho: false }
+      const ip = stateFromPose(def.intro, aspect())
+      applyPersp(ip)
+      tween.current = { a: ip, b: stateFromPose(fitPose(def.hero, aspect()), aspect()), t: 0, dur: 4.6, ortho: 0, view: 'aerial', section: 0, ease: easeOut, annotSet: true, fade0: 0 }
+      cur.current = { ...ip }
       if (controls.current) controls.current.enabled = false
     } else {
       pendingInit.current = true
@@ -165,22 +163,34 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
   }, [reduced])
 
   useEffect(() => {
+    if (firstScene.current === sceneId) return
+    firstScene.current = sceneId
+    goTo(def.hero, 'aerial', reduced ? 0 : 0.01)
+    if (tween.current) tween.current.t = 1
+  }, [sceneId])
+
+  useEffect(() => {
     if (viewNonce === 0) return
+    const st = useStore.getState()
     if (view === 'tour') {
-      if (ortho) goTo(TOUR[0], 0.8)
-      tourT.current = 0
+      goTo(def.tour[0], 'tour', 1.2)
+      tourT.current = -2
       return
     }
-    const pose = view === 'focus' ? focusPose(useStore.getState().scenario) : POSES[view]
-    goTo(pose)
+    goTo(viewPose(def, view, st.scenario), view)
   }, [view, viewNonce])
 
   useEffect(() => {
-    if (selectedPart) goTo(PART_POSES[selectedPart], 1.5)
+    if (flight) goTo(flight.pose, useStore.getState().view, flight.dur)
+  }, [flight])
+
+  useEffect(() => {
+    if (selectedPart && useStore.getState().seq === 'idle') goTo(partPose(def, selectedPart), useStore.getState().view, 1.5)
   }, [selectedPart])
 
   useEffect(() => {
-    if (useStore.getState().view === 'focus') goTo(focusPose(scenario), 1.4)
+    const st = useStore.getState()
+    if (st.view === 'focus' && st.seq === 'idle') goTo(focusPose(def, scenario), 'focus', 1.4)
   }, [scenario])
 
   useEffect(() => {
@@ -197,24 +207,27 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
     }
   }, [gl])
 
-  const configured = useRef<{ c: CameraControls | null; ortho: boolean }>({ c: null, ortho: false })
+  const configured = useRef<{ c: CameraControls | null; ortho: boolean; scene: string }>({ c: null, ortho: false, scene: '' })
   const configure = (c: CameraControls) => {
-    if (configured.current.c === c && configured.current.ortho === ortho) return
-    configured.current = { c, ortho }
+    const ortho = orthoOn.current
+    if (configured.current.c === c && configured.current.ortho === ortho && configured.current.scene === sceneId) return
+    configured.current = { c, ortho, scene: sceneId }
     c.mouseButtons.wheel = CameraControlsImpl.ACTION.NONE
     c.touches.one = CameraControlsImpl.ACTION.NONE
     c.touches.three = CameraControlsImpl.ACTION.TOUCH_TRUCK
+    c.smoothTime = 0.35
+    c.draggingSmoothTime = 0.12
     gl.domElement.style.touchAction = 'pan-y'
     if (ortho) {
       c.mouseButtons.left = CameraControlsImpl.ACTION.TRUCK
-      c.touches.two = CameraControlsImpl.ACTION.TOUCH_ZOOM_TRUCK
-      c.minZoom = 0.2
-      c.maxZoom = 40
+      c.touches.two = CameraControlsImpl.ACTION.TOUCH_DOLLY_TRUCK
+      c.minDistance = orthoInfo.current.cut + 4
+      c.maxDistance = 20000
     } else {
       c.mouseButtons.left = CameraControlsImpl.ACTION.ROTATE
       c.touches.two = CameraControlsImpl.ACTION.TOUCH_DOLLY_ROTATE
       c.minDistance = 2
-      c.maxDistance = 420
+      c.maxDistance = def.maxDistance
       c.maxPolarAngle = Math.PI * 0.53
     }
   }
@@ -226,129 +239,198 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
       e.preventDefault()
       lastInput.current = performance.now()
       const k = Math.sign(e.deltaY || e.deltaX)
-      if (live.ortho) c.zoom(-k * c.camera.zoom * 0.12, true)
-      else c.dolly(-k * Math.max(2, c.distance * 0.12), true)
+      c.dolly(-k * Math.max(2, c.distance * 0.12), true)
     }
     gl.domElement.addEventListener('wheel', onWheel, { passive: false })
     return () => gl.domElement.removeEventListener('wheel', onWheel)
   }, [gl])
 
   useEffect(() => {
+    const orig = raycaster.setFromCamera.bind(raycaster)
+    raycaster.setFromCamera = (coords: THREE.Vector2, camera: THREE.Camera) => {
+      if (!orthoOn.current) return orig(coords, camera)
+      raycaster.ray.origin.set(coords.x, coords.y, -1).unproject(camera)
+      raycaster.ray.direction.set(0, 0, -1).transformDirection(camera.matrixWorld)
+      raycaster.camera = camera
+    }
+    return () => {
+      raycaster.setFromCamera = orig
+    }
+  }, [raycaster])
+
+  useEffect(() => {
     gl.localClippingEnabled = true
-    gl.clippingPlanes = view === 'section' ? [clip] : []
-    GU.uCutX.value = view === 'section' ? 0 : 9999
-  }, [view, gl, clip])
+    gl.clippingPlanes = [clip]
+  }, [gl, clip])
 
   useFrame((st, dt) => {
+    const now = performance.now()
+    const fm = now - lastFrame.current
+    lastFrame.current = now
+    if (fm < 1000) {
+      live.frameMs.push(fm)
+      if (live.frameMs.length > 600) live.frameMs.shift()
+    }
     const cam = persp.current
     const c = controls.current
     if (!cam || !c) return
     configure(c)
     if (pendingInit.current) {
       pendingInit.current = false
-      const h = fitPose(HERO, st.size.width / st.size.height)
+      const h = fitPose(def.hero, st.size.width / st.size.height)
       c.setLookAt(...h.pos, ...h.target, false)
       useStore.getState().setHeroReady(true)
     }
     const tw = tween.current
     if (tw) {
       tw.t = tw.dur ? Math.min(1, tw.t + dt / tw.dur) : 1
-      const k = ease(tw.t)
-      const p = v(tw.from.pos).lerp(v(tw.to.pos), k)
-      const tg = v(tw.from.target).lerp(v(tw.to.target), k)
-      const logFov = Math.exp(Math.log(tw.from.fov) + (Math.log(tw.to.fov) - Math.log(tw.from.fov)) * k)
-      cam.position.copy(p)
-      cam.fov = logFov
-      cam.updateProjectionMatrix()
-      cam.lookAt(tg)
+      const k = tw.ease(tw.t)
+      const quat = tw.a.quat.clone().slerp(tw.b.quat, k)
+      const target = tw.a.target.clone().lerp(tw.b.target, k)
+      const h = Math.exp(THREE.MathUtils.lerp(Math.log(tw.a.h), Math.log(tw.b.h), k))
+      const fov = Math.exp(THREE.MathUtils.lerp(Math.log(tw.a.fov), Math.log(tw.b.fov), k))
+      const draft = tw.b.draft > tw.a.draft ? THREE.MathUtils.lerp(tw.a.draft, tw.b.draft, smooth(0.5, 1, tw.t)) : tw.b.draft < tw.a.draft ? THREE.MathUtils.lerp(tw.a.draft, tw.b.draft, smooth(0, 0.42, tw.t)) : tw.b.draft
+      const cut = tw.b.draft >= tw.a.draft ? tw.b.cut : tw.a.cut
+      const depth = tw.b.draft >= tw.a.draft ? tw.b.depth : tw.a.depth
+      const s: CamState = { target, quat, h, fov, draft, cut, depth }
+      cur.current = s
+      applyPersp(s)
+      if (tw.section === 1) sectionCut.current = draft
+      else if (tw.section === -1) sectionCut.current = draft
+      const elapsed = tw.t * tw.dur
+      if (!tw.annotSet) {
+        live.annotAlpha = tw.dur ? Math.max(0, tw.fade0 * (1 - elapsed / Math.min(0.28, tw.dur * 0.3))) : 0
+        if (live.annotAlpha <= 0.001) {
+          tw.annotSet = true
+          if (useStore.getState().annotView !== tw.view) useStore.getState().setAnnotView(tw.view)
+        }
+      } else live.annotAlpha = smooth(0.8, 1, tw.t)
+      live.moving = true
       if (tw.t >= 1) {
         tween.current = null
-        if (tw.toOrtho && orthoCam.current && tw.to.ortho) {
-          const oc = orthoCam.current
-          const back = p.clone().sub(tg).normalize()
-          const op = tg.clone().addScaledVector(back, 150)
-          oc.position.copy(op)
-          oc.near = 150 - (tw.to.ortho > 50 ? 14 : 60)
-          oc.far = 150 + 700
-          oc.up.set(0, 1, 0)
-          oc.lookAt(tg)
-          orthoWidth.current = tw.to.ortho
-          oc.zoom = size.width / tw.to.ortho
-          oc.updateProjectionMatrix()
-          setOrtho(true)
-          requestAnimationFrame(() => {
-            controls.current?.setLookAt(op.x, op.y, op.z, tg.x, tg.y, tg.z, false)
-            controls.current?.zoomTo(size.width / (tw.to.ortho ?? 1), false)
-            if (controls.current) controls.current.enabled = true
-          })
-        } else {
-          c.setLookAt(p.x, p.y, p.z, tg.x, tg.y, tg.z, false)
+        cur.current = null
+        live.moving = false
+        live.annotAlpha = 1
+        if (!tw.annotSet && useStore.getState().annotView !== tw.view) useStore.getState().setAnnotView(tw.view)
+        if (tw.ortho) {
+          orthoInfo.current = { cut, h, depth }
+          orthoOn.current = true
+          const p = cam.position
+          c.setLookAt(p.x, p.y, p.z, target.x, target.y, target.z, false)
           c.enabled = true
+        } else {
+          orthoInfo.current.cut = cut
+          live.draft = 0
+          cam.near = 0.4
+          cam.far = 7000
+          cam.updateProjectionMatrix()
+          const p = cam.position
+          c.setLookAt(p.x, p.y, p.z, target.x, target.y, target.z, false)
+          c.enabled = true
+          if (tw.view === 'tour' && tourT.current === -2) tourT.current = 0
         }
         useStore.getState().setHeroReady(true)
       }
-    } else if (tourT.current >= 0 && !ortho) {
-      tourT.current = (tourT.current + dt / TOUR_SECONDS) % 1
-      const n = TOUR.length - 1
+    } else if (tourT.current >= 0 && !orthoOn.current) {
+      const tour = def.tour
+      tourT.current = (tourT.current + dt / def.tourSeconds) % 1
+      const n = tour.length - 1
       const f = tourT.current * n
       const i = Math.floor(f)
       const u = f - i
-      const s = u * u * (3 - 2 * u)
-      const a = TOUR[i]
-      const b = TOUR[Math.min(n, i + 1)]
-      const p = v(a.pos).lerp(v(b.pos), s)
-      const tg = v(a.target).lerp(v(b.target), s)
+      const sm = u * u * (3 - 2 * u)
+      const a = tour[i]
+      const b = tour[Math.min(n, i + 1)]
+      const p = v(a.pos).lerp(v(b.pos), sm)
+      const tg = v(a.target).lerp(v(b.target), sm)
       c.setLookAt(p.x, p.y, p.z, tg.x, tg.y, tg.z, false)
-      cam.fov = a.fov + (b.fov - a.fov) * s
+      cam.fov = a.fov + (b.fov - a.fov) * sm
       cam.updateProjectionMatrix()
-    } else if (!ortho) {
-      const idle = performance.now() - lastInput.current > 6000
-      const st2 = useStore.getState()
-      if (idle && st2.ambient && !reduced && live.scroll < 0.02 && !st2.selectedPart) c.rotate(dt * 0.018, 0, false)
+      live.annotAlpha = Math.min(1, live.annotAlpha + dt * 4)
+    } else {
+      live.moving = false
+      live.annotAlpha = Math.min(1, live.annotAlpha + dt * 4)
+      if (!orthoOn.current) {
+        const idle = performance.now() - lastInput.current > 6000
+        const s2 = useStore.getState()
+        if (idle && s2.ambient && !reduced && live.scroll < 0.02 && !s2.selectedPart && (s2.seq === 'idle' || s2.seq === 'done')) c.rotate(dt * 0.018, 0, false)
+      }
     }
 
     const sc = live.scroll
-    if (!tween.current && tourT.current < 0 && !ortho && Math.abs(sc - lastScroll.current) > 1e-4) {
-      if (lastScroll.current <= 0.001 && sc > 0.001) scrollBase.current = current()
+    if (!tween.current && tourT.current < 0 && !orthoOn.current && Math.abs(sc - lastScroll.current) > 1e-4) {
+      if (lastScroll.current <= 0.001 && sc > 0.001) {
+        const t = new THREE.Vector3()
+        c.getTarget(t)
+        scrollBase.current = { pos: cam.position.toArray() as V3, target: t.toArray() as V3, fov: cam.fov }
+      }
       const base = scrollBase.current
       if (base) {
-        const k = ease(Math.min(1, sc))
-        const low = fitPose(LOW, st.size.width / st.size.height)
+        const k = easeOut(Math.min(1, sc))
+        const low = fitPose(def.low, st.size.width / st.size.height)
         const p = v(base.pos).lerp(v(low.pos), k)
-        const tg = v(base.target).lerp(v(LOW.target), k)
+        const tg = v(base.target).lerp(v(def.low.target), k)
         c.setLookAt(p.x, p.y, p.z, tg.x, tg.y, tg.z, false)
         if (sc <= 0.001) scrollBase.current = null
       }
       lastScroll.current = sc
     }
 
-    const active = ortho ? orthoCam.current! : cam
+    const annot = useStore.getState().annotView
+    if (!tween.current) sectionCut.current = annot === 'section' ? 1 : 0
+    const cutK = sectionCut.current
+    const reach = def.half * 1.4
+    clip.constant = 0.02 + (1 - smooth(0, 1, cutK)) * reach
+    if (gl.clippingPlanes.length !== 1 || gl.clippingPlanes[0] !== clip) gl.clippingPlanes = [clip]
+    if (cutK <= 0.001) clip.constant = 1e6
+    GU.uCutX.value = cutK > 0.001 ? clip.constant : 9999
+
+    const active = cam
+    if (orthoOn.current && !tween.current) {
+      const tg = new THREE.Vector3()
+      c.getTarget(tg)
+      const d = cam.position.distanceTo(tg)
+      const hh = 2 * d * halfTan(FOV_O)
+      const ww = hh * (st.size.width / st.size.height)
+      cam.near = Math.max(0.4, d - orthoInfo.current.cut)
+      cam.far = d + orthoInfo.current.depth
+      cam.projectionMatrix.makeOrthographic(-ww / 2, ww / 2, hh / 2, -hh / 2, cam.near, cam.far)
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
+      orthoInfo.current.h = hh
+    }
     active.position.sub(shakeOff.current)
     shakeOff.current.set(0, 0, 0)
     if (live.shake > 0.001 && !reduced) {
-      shakeOff.current.set((Math.random() - 0.5) * live.shake * 0.5, (Math.random() - 0.5) * live.shake * 0.4, (Math.random() - 0.5) * live.shake * 0.5)
+      const amp = live.shake * (def.id === 'crossing' ? 2.2 : 1)
+      shakeOff.current.set((Math.random() - 0.5) * amp * 0.5, (Math.random() - 0.5) * amp * 0.4, (Math.random() - 0.5) * amp * 0.5)
       active.position.add(shakeOff.current)
     }
     const t = new THREE.Vector3()
-    c.getTarget(t)
+    if (tween.current && cur.current) t.copy(cur.current.target)
+    else c.getTarget(t)
+    active.updateMatrixWorld()
+    const vp = new THREE.Matrix4().multiplyMatrices(active.projectionMatrix, active.matrixWorldInverse)
+    live.viewProj.set(vp.elements)
+    live.viewW = st.size.width
+    live.viewH = st.size.height
+    live.camReady = true
     live.cameraPos = active.position.toArray() as V3
     live.cameraTarget = t.toArray() as V3
     live.heading = Math.atan2(active.position.x - t.x, active.position.z - t.z)
-    if (ortho && orthoCam.current) {
-      live.metersPerPx = 1 / orthoCam.current.zoom
-      live.fogScale = 0
+    if (orthoOn.current) {
+      live.metersPerPx = orthoInfo.current.h / st.size.height
+      live.draft = 1
     } else {
       const d = active.position.distanceTo(t)
-      live.metersPerPx = (2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))) / st.size.height
-      live.fogScale = cam.fov < 8 ? 0 : 1
+      live.metersPerPx = (2 * d * halfTan(cam.fov)) / st.size.height
     }
-    live.ortho = ortho
+    live.fogScale = Math.min(1 - live.draft, smooth(3, 22, cam.fov))
+    live.ortho = orthoOn.current
   })
 
   return (
     <>
-      <PerspectiveCamera ref={persp} makeDefault={!ortho} fov={36} near={0.4} far={6000} position={INTRO.pos} />
-      <OrthographicCamera ref={orthoCam} makeDefault={ortho} near={0.1} far={2000} />
+      <PerspectiveCamera ref={persp} makeDefault fov={36} near={0.4} far={7000} position={def.intro.pos} />
       <CameraControls ref={controls} makeDefault smoothTime={0.35} draggingSmoothTime={0.12} />
     </>
   )

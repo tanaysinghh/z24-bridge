@@ -4,8 +4,10 @@ import * as THREE from 'three'
 import { live, useStore } from '../state/store'
 import { ASSUMED, DECK_TOP, HALF, SKEW } from './dims'
 import { useBridgeTextures } from './Bridge'
-import { softSprite } from './materials'
+import { DISSOLVE, dissolve, softSprite } from './materials'
 import { atmosphere } from './Atmosphere'
+import { collapseRegistry, trafficRegistry } from './registry'
+import { seqClock } from '../state/seq'
 
 const TAN = Math.tan(SKEW)
 const COS = Math.cos(SKEW)
@@ -24,7 +26,7 @@ function hash(x: number, y: number) {
   return s - Math.floor(s)
 }
 
-function noise(x: number, y: number) {
+export function noise(x: number, y: number) {
   const ix = Math.floor(x)
   const iy = Math.floor(y)
   const fx = x - ix
@@ -201,7 +203,7 @@ function ApproachRoads() {
   )
 }
 
-function mulberry(seed: number) {
+export function mulberry(seed: number) {
   return () => {
     seed |= 0
     seed = (seed + 0x6d2b79f5) | 0
@@ -276,21 +278,18 @@ function Trees() {
     }
   }, [items])
   const group = useRef<THREE.Group>(null)
+  const mats = useMemo(() => ({ trunk: dissolve(new THREE.MeshStandardMaterial({ color: '#4a3b2e', roughness: 1 }), 'trunk'), crown: dissolve(new THREE.MeshStandardMaterial({ roughness: 0.95 }), 'crown'), cone: dissolve(new THREE.MeshStandardMaterial({ roughness: 0.95 }), 'cone') }), [])
   useFrame(() => {
-    if (group.current) group.current.visible = !live.ortho
+    DISSOLVE.value = live.ortho ? 1 : live.draft
+    if (group.current) group.current.visible = DISSOLVE.value < 0.999
   })
   return (
     <group ref={group}>
-      <instancedMesh ref={trunk} args={[undefined, undefined, items.length]} castShadow>
+      <instancedMesh ref={trunk} args={[undefined, mats.trunk, items.length]} castShadow>
         <cylinderGeometry args={[0.14, 0.22, 2.4, 6]} />
-        <meshStandardMaterial color="#4a3b2e" roughness={1} />
       </instancedMesh>
-      <instancedMesh ref={crown} args={[geos.round, undefined, items.length]} castShadow receiveShadow>
-        <meshStandardMaterial roughness={0.95} />
-      </instancedMesh>
-      <instancedMesh ref={cone} args={[geos.cone, undefined, items.length]} castShadow receiveShadow>
-        <meshStandardMaterial roughness={0.95} />
-      </instancedMesh>
+      <instancedMesh ref={crown} args={[geos.round, mats.crown, items.length]} castShadow receiveShadow />
+      <instancedMesh ref={cone} args={[geos.cone, mats.cone, items.length]} castShadow receiveShadow />
     </group>
   )
 }
@@ -324,9 +323,11 @@ function StreetLights() {
   )
 }
 
-type Car = { lane: number; along: number; speed: number; truck: boolean; color: THREE.Color; hidden: boolean }
+type Car = { lane: number; along: number; speed: number; v: number; color: THREE.Color; len: number }
 const LANES = [-7.125, -3.375, 3.375, 7.125]
-const PALETTE = ['#d9d9d6', '#2b2f36', '#7b8794', '#8c1f24', '#1f3b5c', '#c9c4b8', '#3a4a3a', '#a7a9ac']
+const PALETTE = ['#d9d9d6', '#2b2f36', '#7b8794', '#8c1f24', '#1f3b5c', '#c9c4b8', '#3a4a3a', '#a7a9ac', '#5a6470', '#b8b2a4']
+
+export const trafficHalted = () => collapseRegistry.active || useStore.getState().collapsePhase !== 'idle' || seqClock.phase === 'collapse'
 
 function Traffic() {
   const lower = useRef<THREE.InstancedMesh>(null)
@@ -337,16 +338,15 @@ function Traffic() {
   const tailMat = useRef<THREE.MeshStandardMaterial>(null)
   const cars = useMemo<Car[]>(() => {
     const rnd = mulberry(7)
-    return Array.from({ length: 34 }, (_, i) => {
-      const truck = rnd() < 0.24
-      return { lane: i % 4, along: -ROAD_LEN / 2 + rnd() * ROAD_LEN, speed: (truck ? 21 : 27) + rnd() * 6, truck, color: new THREE.Color(PALETTE[Math.floor(rnd() * PALETTE.length)]), hidden: false }
+    return Array.from({ length: 30 }, (_, i) => {
+      const speed = 26 + rnd() * 7
+      return { lane: i % 4, along: -ROAD_LEN / 2 + rnd() * ROAD_LEN, speed, v: speed, color: new THREE.Color(PALETTE[Math.floor(rnd() * PALETTE.length)]), len: 4.2 + rnd() * 0.5 }
     })
   }, [])
-  const phaseRef = useRef('idle')
   useLayoutEffect(() => {
     cars.forEach((c, i) => {
-      lower.current?.setColorAt(i, c.truck ? new THREE.Color('#d7d9dc') : c.color)
-      upper.current?.setColorAt(i, c.truck ? c.color : c.color.clone().multiplyScalar(0.55))
+      lower.current?.setColorAt(i, c.color)
+      upper.current?.setColorAt(i, c.color.clone().multiplyScalar(0.55))
     })
     for (const r of [lower, upper]) if (r.current?.instanceColor) r.current.instanceColor.needsUpdate = true
   }, [cars])
@@ -354,50 +354,46 @@ function Traffic() {
   const q = useMemo(() => new THREE.Quaternion(), [])
   const v = useMemo(() => new THREE.Vector3(), [])
   const sc = useMemo(() => new THREE.Vector3(), [])
-  const fwd = new THREE.Vector3(SIN, 0, COS)
-  const lat = new THREE.Vector3(COS, 0, -SIN)
-  useFrame((_, dtRaw) => {
-    const st = useStore.getState()
-    const dt = Math.min(dtRaw, 0.05) * (st.slowmo ? 0.25 : 1)
-    const collapsing = st.collapsePhase !== 'idle'
-    if (collapsing && phaseRef.current === 'idle') cars.forEach((c) => (c.hidden = false))
-    phaseRef.current = st.collapsePhase
+  const fwd = useMemo(() => new THREE.Vector3(SIN, 0, COS), [])
+  const lat = useMemo(() => new THREE.Vector3(COS, 0, -SIN), [])
+  const yAxis = useMemo(() => new THREE.Vector3(0, 1, 0), [])
+  useFrame((st, dtRaw) => {
+    const s = useStore.getState()
+    const dt = Math.min(dtRaw, 0.05) * (s.slowmo ? 0.25 : 1)
+    const halted = trafficHalted()
+    const obstacles: typeof trafficRegistry.obstacles = []
     cars.forEach((c, i) => {
       const dir = LANES[c.lane] > 0 ? 1 : -1
-      let speed = st.ambient ? c.speed : 0
-      if (collapsing) {
-        const ahead = c.along * dir
-        if (ahead < -48) speed = Math.max(0, Math.min(speed, (-46 - ahead) * 1.2))
-        else if (ahead < 46) speed = c.speed * 1.4
-      }
-      c.along += dir * speed * dt
+      const want = halted || !s.ambient ? 0 : c.speed
+      c.v = THREE.MathUtils.damp(c.v, want, want < c.v ? 9 : 0.9, dt)
+      if (c.v < 0.05 && want === 0) c.v = 0
+      c.along += dir * c.v * dt
       if (c.along > ROAD_LEN / 2) c.along -= ROAD_LEN
       if (c.along < -ROAD_LEN / 2) c.along += ROAD_LEN
       const yaw = SKEW + (dir > 0 ? 0 : Math.PI)
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
+      q.setFromAxisAngle(yAxis, yaw)
       const base = v.copy(fwd).multiplyScalar(c.along).addScaledVector(lat, LANES[c.lane])
-      const L = c.truck ? 12 : 4.4
-      const W = c.truck ? 2.5 : 1.8
-      const lowH = c.truck ? 3.0 : 0.8
-      m.compose(base.clone().add(new THREE.Vector3(0, (c.truck ? 0.9 : 0.35) + lowH / 2, 0)).addScaledVector(fwd, dir * (c.truck ? -1.2 : 0)), q, sc.set(W, lowH, c.truck ? 9.6 : L))
+      if (Math.abs(base.x) < 19 && Math.abs(base.z) < 8) obstacles.push({ x: base.x, z: base.z, yaw, l: c.len, w: 1.8, h: 1.45 })
+      m.compose(base.clone().add(new THREE.Vector3(0, 0.75, 0)), q, sc.set(1.8, 0.8, c.len))
       lower.current?.setMatrixAt(i, m)
-      const upH = c.truck ? 2.6 : 0.6
-      m.compose(base.clone().add(new THREE.Vector3(0, (c.truck ? 0.6 : 1.15) + upH / 2, 0)).addScaledVector(fwd, dir * (c.truck ? 4.9 : -0.3)), q, sc.set(W - 0.15, upH, c.truck ? 2.2 : 2.3))
+      m.compose(base.clone().add(new THREE.Vector3(0, 1.45, 0)).addScaledVector(fwd, -dir * 0.3), q, sc.set(1.65, 0.6, 2.3))
       upper.current?.setMatrixAt(i, m)
-      for (const s of [-1, 1]) {
-        const front = base.clone().addScaledVector(fwd, dir * (L / 2 + 0.02)).addScaledVector(lat, s * (W / 2 - 0.3) * dir)
-        front.y = c.truck ? 1.0 : 0.7
+      for (const side of [-1, 1]) {
+        const front = base.clone().addScaledVector(fwd, dir * (c.len / 2 + 0.02)).addScaledVector(lat, side * 0.6 * dir)
+        front.y = 0.7
         m.compose(front, q, sc.set(0.28, 0.14, 0.05))
-        head.current?.setMatrixAt(i * 2 + (s > 0 ? 1 : 0), m)
-        const back = base.clone().addScaledVector(fwd, -dir * (L / 2 + 0.02)).addScaledVector(lat, s * (W / 2 - 0.25) * dir)
-        back.y = c.truck ? 1.1 : 0.75
+        head.current?.setMatrixAt(i * 2 + (side > 0 ? 1 : 0), m)
+        const back = base.clone().addScaledVector(fwd, -dir * (c.len / 2 + 0.02)).addScaledVector(lat, side * 0.65 * dir)
+        back.y = 0.75
         m.compose(back, q, sc.set(0.26, 0.14, 0.05))
-        tail.current?.setMatrixAt(i * 2 + (s > 0 ? 1 : 0), m)
+        tail.current?.setMatrixAt(i * 2 + (side > 0 ? 1 : 0), m)
       }
     })
+    trafficRegistry.obstacles = obstacles
     for (const r of [lower, upper, head, tail]) if (r.current) r.current.instanceMatrix.needsUpdate = true
     if (headMat.current) headMat.current.emissiveIntensity = 0.6 + atmosphere.night * 9
-    if (tailMat.current) tailMat.current.emissiveIntensity = 0.8 + atmosphere.night * 5 + (collapsing ? 4 : 0)
+    const hazard = halted ? (Math.sin(st.clock.elapsedTime * 7) > 0 ? 5 : 0.4) : 0
+    if (tailMat.current) tailMat.current.emissiveIntensity = 0.8 + atmosphere.night * 5 + hazard
   })
   return (
     <group>
@@ -440,7 +436,7 @@ function FogWisps() {
     if (ref.current) ref.current.instanceMatrix.needsUpdate = true
     if (mat.current) {
       mat.current.color.copy(atmosphere.fog)
-      mat.current.opacity = live.ortho ? 0 : atmosphere.wisps
+      mat.current.opacity = live.ortho ? 0 : atmosphere.wisps * (1 - live.draft)
     }
   })
   return (

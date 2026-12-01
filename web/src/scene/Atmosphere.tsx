@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Sky, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import { live } from '../state/store'
-import type { Quality, TimeOfDay } from '../state/store'
+import type { Quality, SceneId, TimeOfDay } from '../state/store'
 
 type Preset = {
   skyElev: number
@@ -43,10 +43,13 @@ function toLive(p: Preset): Live {
   return { ...p, light: new THREE.Color(p.light), hemiSky: new THREE.Color(p.hemiSky), hemiGround: new THREE.Color(p.hemiGround), fog: new THREE.Color(p.fog) }
 }
 
-export const atmosphere = { fog: new THREE.Color(), wisps: 0, night: 0 }
+export const atmosphere = { fog: new THREE.Color(), wisps: 0, night: 0, sunDir: new THREE.Vector3(0, 1, 0), sunColor: new THREE.Color(), zenith: new THREE.Color(), lightI: 1, env: 1 }
 
-export function Atmosphere({ time, quality, blueprint, instant }: { time: TimeOfDay; quality: Quality; blueprint: boolean; instant: boolean }) {
+export function Atmosphere({ time, quality, blueprint, instant, sceneId }: { time: TimeOfDay; quality: Quality; blueprint: boolean; instant: boolean; sceneId: SceneId }) {
   const { scene } = useThree()
+  const big = sceneId === 'crossing'
+  const backdrop = useRef<THREE.Mesh>(null)
+  const backMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#0d131b', transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.BackSide }), [])
   const cur = useRef<Live>(toLive(PRESETS[time]))
   const sun = useRef<THREE.DirectionalLight>(null)
   const hemi = useRef<THREE.HemisphereLight>(null)
@@ -57,7 +60,7 @@ export function Atmosphere({ time, quality, blueprint, instant }: { time: TimeOf
   const draftBg = useMemo(() => new THREE.Color('#0d131b'), [])
   scene.fog = fog
   const shadowSize = quality === 'high' ? 2048 : 1024
-  useFrame((_, dt) => {
+  useFrame((st, dt) => {
     const target = toLive(PRESETS[time])
     const c = cur.current
     const k = instant ? 1 : 1 - Math.exp(-dt * 2.2)
@@ -69,7 +72,7 @@ export function Atmosphere({ time, quality, blueprint, instant }: { time: TimeOf
     c.fog.lerp(target.fog, k)
     const ld = dir(c.lightElev, c.azim)
     if (sun.current) {
-      sun.current.position.copy(ld).multiplyScalar(140)
+      sun.current.position.copy(ld).multiplyScalar(big ? 700 : 140)
       sun.current.color.copy(c.light)
       sun.current.intensity = c.lightI
     }
@@ -80,7 +83,7 @@ export function Atmosphere({ time, quality, blueprint, instant }: { time: TimeOf
     }
     scene.environmentIntensity = c.env
     fog.color.copy(blueprint ? blueBg : c.fog)
-    fog.density = (blueprint ? 0.0035 : c.fogDensity) * live.fogScale
+    fog.density = (blueprint ? 0.0035 : c.fogDensity) * live.fogScale * (big ? 0.42 : 1)
     const mat = sky.current?.material as THREE.ShaderMaterial | undefined
     if (mat?.uniforms) {
       mat.uniforms.sunPosition.value.copy(dir(c.skyElev, c.azim))
@@ -88,20 +91,40 @@ export function Atmosphere({ time, quality, blueprint, instant }: { time: TimeOf
       mat.uniforms.rayleigh.value = c.rayleigh
       mat.uniforms.mieCoefficient.value = c.mie
     }
-    if (sky.current) sky.current.visible = !blueprint && !live.ortho
+    if (sky.current) {
+      sky.current.visible = !blueprint && !live.ortho
+      sky.current.position.copy(st.camera.position)
+    }
+    if (backdrop.current) {
+      backdrop.current.position.copy(st.camera.position)
+      const far = (st.camera as THREE.PerspectiveCamera).far ?? 6000
+      backdrop.current.scale.setScalar(far * 0.85)
+      backMat.color.copy(blueprint ? blueBg : draftBg)
+      backMat.opacity = live.ortho ? 0 : live.draft
+      backdrop.current.visible = backMat.opacity > 0.002
+    }
     if (stars.current) {
       const sm = stars.current.material as THREE.ShaderMaterial
       sm.opacity = c.stars
       sm.transparent = true
-      stars.current.visible = c.stars > 0.02 && !blueprint
+      stars.current.visible = c.stars > 0.02 && !blueprint && live.draft < 0.5
+      stars.current.position.copy(st.camera.position)
     }
     scene.background = blueprint ? blueBg : live.ortho ? draftBg : null
     atmosphere.fog.copy(c.fog)
     atmosphere.wisps = blueprint ? 0 : c.wisps
     atmosphere.night = c.stars
+    atmosphere.sunDir.copy(dir(c.skyElev, c.azim))
+    atmosphere.sunColor.copy(c.light)
+    atmosphere.zenith.copy(c.hemiSky)
+    atmosphere.lightI = c.lightI
+    atmosphere.env = c.env
   })
   return (
     <>
+      <mesh ref={backdrop} material={backMat} renderOrder={-5} raycast={() => null} visible={false}>
+        <sphereGeometry args={[1, 24, 12]} />
+      </mesh>
       <Sky ref={sky as never} distance={4500} sunPosition={dir(PRESETS[time].skyElev, PRESETS[time].azim).toArray()} mieDirectionalG={0.86} />
       <Stars ref={stars as never} radius={900} depth={60} count={2500} factor={5} fade speed={0.3} />
       <Environment files="/assets/hdri/sky_1k.hdr" environmentIntensity={PRESETS[time].env} />
@@ -110,12 +133,12 @@ export function Atmosphere({ time, quality, blueprint, instant }: { time: TimeOf
         ref={sun}
         castShadow={quality !== 'low'}
         shadow-mapSize={[shadowSize, shadowSize]}
-        shadow-camera-left={-70}
-        shadow-camera-right={70}
-        shadow-camera-top={70}
-        shadow-camera-bottom={-70}
+        shadow-camera-left={big ? -240 : -70}
+        shadow-camera-right={big ? 240 : 70}
+        shadow-camera-top={big ? 240 : 70}
+        shadow-camera-bottom={big ? -240 : -70}
         shadow-camera-near={10}
-        shadow-camera-far={320}
+        shadow-camera-far={big ? 1500 : 320}
         shadow-bias={-0.0004}
         shadow-normalBias={0.04}
       />

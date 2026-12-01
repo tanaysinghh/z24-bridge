@@ -4,9 +4,10 @@ AI-assisted structural health monitoring of the Z24 bridge (KU Leuven Progressiv
 
 | | |
 |---|---|
-| Web app, 3D console and results explorer | https://vibradiagnose.vercel.app |
+| Landing page | https://vibradiagnose.vercel.app |
+| Results dashboard | https://vibradiagnose.vercel.app/dashboard |
+| Interactive 3D app (run recordings) | https://vibradiagnose.vercel.app/app |
 | API (same origin) | https://vibradiagnose.vercel.app/health ([interactive docs](https://vibradiagnose.vercel.app/docs)) |
-| Results explorer (former dashboard) | https://vibradiagnose.vercel.app/dashboard |
 
 ## Results
 
@@ -40,7 +41,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    U[Browser] --> W["web service<br/>React + Three.js 3D console<br/>results explorer"]
+    U[Browser] --> W["web service<br/>landing, results dashboard,<br/>React + Three.js 3D app"]
     U -->|"same origin /api, /health"| API["api service<br/>FastAPI Vercel function<br/>onnxruntime + numpy"]
     API --> ART["deploy/artifacts<br/>24 ONNX networks, 3 MiniRocket models,<br/>ensemble weights, 34 test samples"]
     R["docs/results/*.json"] -->|"read at build time"| W
@@ -129,7 +130,7 @@ npm run dev
 
 The Vite dev server proxies `/api`, `/health` and `/docs` to `http://127.0.0.1:8000` (override with `VD_API_PROXY`), so the app always calls the API on its own origin, as it does on Vercel. `VITE_API_BASE` can point a build at another API origin.
 
-The 3D console lives in `web/src/scene/` (React Three Fiber). Scenario names, DSIs, tiers, spans and the tendon count are parsed from `docs/dataset.md` and `docs/rul_method.md`; the results explorer reads `docs/results` at build time through `web/plugins/results.ts`. The multi-channel signal viewer reads `web/public/samples/signals/`, exported from `deploy/artifacts/samples.npz` by `python scripts/export_web_signals.py`. `?motion=reduce` forces the reduced-motion path and `?nogl` the WebGL fallback. Design decisions are in `docs/decisions.md` (sections "Interface overhaul" and "Single Vercel product"), asset licences in `docs/asset_licenses.md`.
+Routes: `/` landing page, `/dashboard` results dashboard, `/app` interactive 3D app (`/app?scene=crossing` opens the illustrative river crossing). The 3D scenes live in `web/src/scene/` (React Three Fiber); the diagnosis sequence controller is `web/src/diagnosis.ts` and the overlay rule `web/src/overlay/mapping.ts`, parsed from `docs/diagnostic_mapping.md`. Scenario names, DSIs, tiers, the end-of-service threshold, spans and the tendon count are parsed from `docs/dataset.md` and `docs/rul_method.md`; the dashboard reads `docs/results` at build time through `web/plugins/results.ts`. The multi-channel signal viewer reads `web/public/samples/signals/`, exported from `deploy/artifacts/samples.npz` by `python scripts/export_web_signals.py`. `?motion=reduce` forces the reduced-motion path and `?nogl` the WebGL fallback. Design decisions are in `docs/decisions.md` (sections "Interface overhaul", "Single Vercel product" and "Revision round"), asset licences in `docs/asset_licenses.md`.
 
 ## API
 
@@ -167,7 +168,8 @@ One Vercel project serves both, defined in `vercel.json` (Vercel Services): `/ap
 - **Reference sensors required.** The full model needs the five fixed reference sensors 22-26 of the Z24 layout. Channel 22 alone runs the single-sensor fallback, which is less accurate (its test score is in `docs/results/v2_comparison.md`).
 - **Upload size.** Vercel accepts request bodies up to 4.5 MB, below the API's own 10 MB limit; larger CSVs should be saved as .npy or shortened. The app checks this before uploading.
 - **First request after a pause.** A new serverless instance needs a few seconds to start, and the first diagnosis on it also loads the networks it needs.
-- **The 3D bridge is illustrative.** Geometry beyond the spans and tendon count (skew, widths, depths, clearance) is assumed, displacements are exaggerated, and the collapse is a choreographed physics illustration of the end-of-service threshold, not a structural simulation (`docs/decisions.md`, W7-W9).
+- **The 3D bridge is illustrative.** Geometry beyond the spans and tendon count (skew, widths, depths, clearance) is assumed, displacements are exaggerated, and the collapse is a choreographed physics illustration of the end-of-service threshold, not a structural simulation (`docs/decisions.md`, W7-W9). The river crossing is a generic bridge driven by the same scenario logic, not a model of the Z24 (W22).
+- **The diagnostic overlay does not localise damage.** The models classify a whole recording. The coloured elements after a diagnosis are inferred from the predicted damage types and their probabilities with the rule in `docs/diagnostic_mapping.md`, not measured from the sensors.
 - **Validation is one setup.** All v2 choices rest on setup 7 alone, and its scores use weights fitted on it, so validation figures are optimistic; only the test columns are a fair estimate.
 
 ## Documentation
@@ -180,6 +182,7 @@ One Vercel project serves both, defined in `vercel.json` (Vercel Services): `/ap
 | [`docs/presentation_numbers.md`](docs/presentation_numbers.md) | Final headline numbers |
 | [`docs/results/v2_comparison.md`](docs/results/v2_comparison.md) | baseline-v1 versus accuracy-v2 on every metric, per-class recall, confusion matrix |
 | [`docs/rul_method.md`](docs/rul_method.md) | DSI, RUL model, tiers, validation and limitations |
+| [`docs/diagnostic_mapping.md`](docs/diagnostic_mapping.md) | Rule behind the diagnostic overlay: elements per damage type, weights and status thresholds |
 | [`docs/decisions.md`](docs/decisions.md) | Decisions taken during the final phase |
 | [`docs/results_review2.md`](docs/results_review2.md) | Review 2 baseline results |
 | [`docs/literature_review.md`](docs/literature_review.md) | Background and references |

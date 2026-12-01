@@ -1,5 +1,6 @@
 import { catalog } from './bridge/catalog'
-import type { PartId } from './state/store'
+import type { PartId, SceneId } from './state/store'
+import { elementName } from './overlay/mapping'
 
 const labelsOf = (pred: (kind: string) => boolean) => catalog.scenarios.filter((s) => pred(s.damage.kind)).map((s) => s.label)
 const list = (xs: number[], unit = '') => {
@@ -99,4 +100,32 @@ export const PARTS: Record<PartId, PartInfo> = {
     damage: 'Context only. The collapse visual is an illustration of end of service; it is not a predicted event.',
     scenarios: [],
   },
+}
+
+const CROSS_ROLE: Partial<Record<PartId, string>> = {
+  pierK: 'Tall hollow pier founded in the river, clamped into the haunched box girder at the west end of the main span.',
+  pierU: 'Tall hollow pier founded in the river at the east end of the main span.',
+  colsK: 'Short bearing columns on the west abutment seat; the girder end sits on them through concrete hinges.',
+  colsU: 'Bearing columns on the east abutment seat.',
+  abutK: 'West abutment on the steep river bank. It carries the girder end and retains the approach fill.',
+  abutU: 'East abutment on the far bank.',
+  span1: 'West side span, continuous with the main span over pier P1.',
+  span2: 'The main span over the navigation channel, deepest at the piers and shallowest at midspan.',
+  span3: 'East side span, continuous with the main span over pier P2.',
+  tendons: 'Post-tensioning tendons draped through the two webs of the box girder.',
+  anchorsK: 'Anchor heads at the west girder end that lock the stressed tendons.',
+  approachK: 'Slab between the bank road and the west girder end.',
+  approachU: 'Slab between the bank road and the east girder end.',
+}
+
+const CROSS_NOTE = 'Illustrative crossing, not the Z24: the same scenario logic is drawn on a generic bridge, so positions and magnitudes are illustrative.'
+
+const CROSS: Partial<Record<PartId, PartInfo>> = Object.fromEntries(
+  (Object.keys(PARTS) as PartId[])
+    .filter((id) => id !== 'highway')
+    .map((id) => [id, { ...PARTS[id], title: elementName('crossing', id as Exclude<PartId, 'highway'>), role: CROSS_ROLE[id] ?? PARTS[id].role, damage: `${PARTS[id].damage} ${CROSS_NOTE}`, illustrative: true }]),
+)
+
+export function partsFor(scene: SceneId): Partial<Record<PartId, PartInfo>> {
+  return scene === 'crossing' ? CROSS : PARTS
 }

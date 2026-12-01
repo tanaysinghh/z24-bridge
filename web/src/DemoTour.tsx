@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react'
 import { MAX_DSI, useStore } from './state/store'
-import type { TabId } from './sections/Results'
+import type { TabId } from './tabs'
 import { useReducedMotion } from './hooks'
-import type { Job } from './sections/Diagnose'
 import { catalog } from './bridge/catalog'
 import { R } from './data/results'
+import { cancelSequence, resetAll, run } from './diagnosis'
 
 type Step = { title: string; body: string; seconds: number; enter: () => void }
 
 const DEMO_SAMPLE = 'c11-s8'
 
-export function DemoTour({ goTo, setTab, run }: { goTo: (id: string) => void; setTab: (t: TabId) => void; run: (j: Job) => Promise<void> }) {
+export function DemoTour({ goApp, goDashboard }: { goApp: (id: string) => void; goDashboard: (t?: TabId) => void }) {
   const active = useStore((s) => s.tour)
   const setTour = useStore((s) => s.setTour)
   const reduced = useReducedMotion()
@@ -22,16 +22,16 @@ export function DemoTour({ goTo, setTab, run }: { goTo: (id: string) => void; se
   const st = () => useStore.getState()
   const [s1, s2, s3] = catalog.spans
   const steps: Step[] = [
-    { title: 'The Z24 bridge', body: `A post-tensioned concrete box girder over the A1 motorway in Switzerland, ${s1} + ${s2} + ${s3} m. It was damaged on purpose in ${catalog.scenarios.length} controlled steps before demolition.`, seconds: 8, enter: () => (st().resetScene(), st().setTime('dusk'), goTo('console')) },
-    { title: 'Side elevation', body: 'An orthographic elevation with the span dimensions read from the dataset documentation. Skew, deck width and clearance are labelled as assumptions.', seconds: 9, enter: () => st().setView('side') },
-    { title: 'Inside the girder', body: `The cross-section shows the hollow box and the ${catalog.totalTendons} post-tensioning tendons in its two webs, the members the most severe scenarios damage.`, seconds: 9, enter: () => st().setView('section') },
-    { title: 'Run a diagnosis', body: 'A held-out test recording from setup 8 goes to the analysis API. Three model families score it and the bridge moves into the predicted state.', seconds: 13, enter: () => (st().setView('obliqueL'), void run({ kind: 'sample', id: DEMO_SAMPLE })) },
-    { title: 'Predicted against true', body: 'The prediction, the true scenario and a Correct or Wrong badge, with severity, the maintenance tier and a model-based remaining-life estimate.', seconds: 10, enter: () => goTo('diagnose') },
-    { title: 'The model council', body: 'Each architecture votes; the validation-weighted ensemble decides, and the hierarchical classifier checks the damage group.', seconds: 10, enter: () => (goTo('council'), window.dispatchEvent(new Event('vd:council-replay'))) },
-    { title: 'The signal', body: 'The band-passed acceleration plays back with its spectrum; the bridge vibrates in step with the trace.', seconds: 9, enter: () => (goTo('signal'), window.dispatchEvent(new Event('vd:signal-play'))) },
-    { title: 'How good is it', body: `On unseen test setups the deployed ensemble names the exact scenario for ${(100 * R.v2.test.segment).toFixed(1)}% of recordings and the damage group for ${(100 * R.v2.hierarchy.stage1).toFixed(1)}%. The confusion matrix shows where it errs.`, seconds: 10, enter: () => (setTab('v2'), goTo('results')) },
-    { title: 'End of service', body: 'At DSI 1 the console plays a choreographed collapse in slow motion. It is an illustration of the end-of-service threshold, not a predicted event.', seconds: 11, enter: () => (goTo('console'), st().setView('obliqueL'), st().setSlowmo(true), st().setDsi(MAX_DSI)) },
-    { title: 'Back to service', body: 'Reset returns the bridge to the reference state. Press Ctrl+K at any time to jump anywhere in the console.', seconds: 5, enter: () => (st().setSlowmo(false), st().resetScene()) },
+    { title: 'The Z24 bridge', body: `A post-tensioned concrete box girder over the A1 motorway in Switzerland, ${s1} + ${s2} + ${s3} m. It was damaged on purpose in ${catalog.scenarios.length} controlled steps before demolition.`, seconds: 8, enter: () => (goApp('console'), st().setScene('z24'), resetAll(), st().setDetail('clean'), st().setTime('dusk')) },
+    { title: 'Detail levels', body: 'Clean shows only the bridge. Standard adds part labels and the tendon layer; Technical adds dimensions, grid, coordinates, scale bar and compass.', seconds: 7, enter: () => st().setDetail('standard') },
+    { title: 'Side elevation', body: 'The camera dollies into a true orthographic drawing. The span dimensions come from the dataset documentation; skew, deck width and clearance are labelled as assumptions.', seconds: 8, enter: () => (st().setDetail('clean'), st().setView('side')) },
+    { title: 'Run a diagnosis', body: 'A held-out test recording from setup 8 goes to the analysis API. When the result arrives the camera pulls back, the predicted damage plays out, and the camera zooms in on the affected element.', seconds: 17, enter: () => void run({ kind: 'sample', id: DEMO_SAMPLE }) },
+    { title: 'The diagnostic overlay', body: 'Elements are marked Sound, Warning or Critical from the predicted scenario probabilities. The locations are inferred from the damage type, not localised from the sensors.', seconds: 9, enter: () => undefined },
+    { title: 'Predicted against true', body: 'The prediction, the true scenario and a Correct or Wrong badge, with severity, the maintenance tier and a model-based remaining-life estimate.', seconds: 8, enter: () => goApp('diagnose') },
+    { title: 'The model council', body: 'Each architecture votes; the validation-weighted ensemble decides, and the hierarchical classifier checks the damage group.', seconds: 8, enter: () => (goApp('council'), window.dispatchEvent(new Event('vd:council-replay'))) },
+    { title: 'How good is it', body: `On unseen test setups the deployed ensemble names the exact scenario for ${(100 * R.v2.test.segment).toFixed(1)}% of recordings and the damage group for ${(100 * R.v2.hierarchy.stage1).toFixed(1)}%. The dashboard shows where it errs.`, seconds: 9, enter: () => goDashboard('v2') },
+    { title: 'An illustrative crossing', body: 'The same 17 scenarios drive a generic river crossing, not the Z24. At the end-of-service threshold the deck fails and the cars on it fall with it into the water, in slow motion.', seconds: 13, enter: () => (goApp('console'), cancelSequence(), st().setScene('crossing'), st().setSlowmo(true), window.setTimeout(() => useStore.getState().setDsi(MAX_DSI), 900)) },
+    { title: 'Back to service', body: 'Reset returns the bridge to the reference state. Press Ctrl+K at any time to jump anywhere.', seconds: 5, enter: () => (st().setSlowmo(false), resetAll(), st().setScene('z24')) },
   ]
   const total = steps.reduce((a, s) => a + s.seconds, 0)
   useEffect(() => {

@@ -7,20 +7,12 @@ import { useStore } from '../state/store'
 import { BarChart, ChartFrame, DotChart, Heatmap, Legend, StackedHBars } from '../ui/charts'
 import { Pm, SectionHead, Stat, Sub, TIER_HEX } from '../ui/primitives'
 
-export const TABS = [
-  ['overview', 'Overview'],
-  ['dataset', 'Dataset'],
-  ['pipeline', 'Pipeline'],
-  ['base', 'Base models'],
-  ['ensemble', 'Ensemble'],
-  ['hierarchical', 'Hierarchical'],
-  ['v2', 'Accuracy v2'],
-  ['rul', 'Severity & RUL'],
-  ['decisions', 'Decisions'],
-  ['roadmap', 'Roadmap'],
-  ['team', 'Team'],
-] as const
-export type TabId = (typeof TABS)[number][0]
+import { TABS } from '../tabs'
+import type { TabId } from '../tabs'
+import { navigate } from '../router'
+
+export { TABS }
+export type { TabId }
 
 const ACC = '#5cc8e6'
 const ACC_LIGHT = '#9fd8ea'
@@ -880,7 +872,7 @@ function Team() {
   )
 }
 
-export function Results({ tab, setTab }: { tab: TabId; setTab: (t: TabId) => void }) {
+export function Results({ tab, setTab, head = true }: { tab: TabId; setTab: (t: TabId) => void; head?: boolean }) {
   const l = useLinking()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const onKey = (e: KeyboardEvent, i: number) => {
@@ -924,9 +916,15 @@ export function Results({ tab, setTab }: { tab: TabId; setTab: (t: TabId) => voi
   }, [tab, l])
   return (
     <section className="section" id="results" aria-labelledby="results-h">
-      <SectionHead kicker="04 · Results explorer" title="Every result, from the committed files" id="results-h">
-        The full evaluation, read at build time from docs/results and deploy/artifacts. Hover a scenario in any chart to highlight it everywhere; click to show it on the bridge.
-      </SectionHead>
+      {head ? (
+        <SectionHead kicker="Results explorer" title="Every result, from the committed files" id="results-h">
+          The full evaluation, read at build time from docs/results and deploy/artifacts. Hover a scenario in any chart to highlight it everywhere; click to set it on the bridge.
+        </SectionHead>
+      ) : (
+        <h2 id="results-h" className="sr-only">
+          Results explorer
+        </h2>
+      )}
       <div className="tabs" role="tablist" aria-label="Results sections">
         {TABS.map(([id, label], i) => (
           <button key={id} ref={(r) => void (refs.current[i] = r)} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} onKeyDown={(e) => onKey(e, i)}>
@@ -940,8 +938,8 @@ export function Results({ tab, setTab }: { tab: TabId; setTab: (t: TabId) => voi
       {l.toast && (
         <div className="glass toast" role="status">
           Bridge set to <b>{l.toast}</b>
-          <a className="btn" href="#console">
-            View on bridge ↑
+          <a className="btn" href="/app" onClick={(e) => (e.preventDefault(), navigate('/app'))}>
+            Open in the app
           </a>
         </div>
       )}

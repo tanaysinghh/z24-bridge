@@ -19,12 +19,16 @@ export const GU = {
   uBlue: { value: 0 },
   uCutX: { value: 9999 },
   uDepth: { value: DECK_D },
+  uK: { value: 1 },
+  uHaunch: { value: 0 },
+  uHaunchLen: { value: 1 },
+  uSoffitHW: { value: 2.25 },
 }
 
 const NOISE = `
 uniform float uTime; uniform float uDsi; uniform float uSettle; uniform float uSlide; uniform float uHinge; uniform float uTendon; uniform float uVib;
 uniform vec4 uSup; uniform float uMid; uniform float uSpallC; uniform float uSpallL; uniform float uCrackK; uniform float uCrackT; uniform float uCrackH;
-uniform float uBlue; uniform float uCutX; uniform float uDepth;
+uniform float uBlue; uniform float uCutX; uniform float uDepth; uniform float uK; uniform float uHaunch; uniform float uHaunchLen; uniform float uSoffitHW;
 float vdHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vdNoise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(vdHash(i), vdHash(i + vec2(1.0, 0.0)), u.x), mix(vdHash(i + vec2(0.0, 1.0)), vdHash(i + vec2(1.0, 1.0)), u.x), u.y); }
@@ -37,7 +41,7 @@ float vdDisp(float x){
   float k1 = smoothstep(uSup.x, uSup.y, x) * (1.0 - smoothstep(uSup.y, uSup.z, x));
   d -= uSettle * k1;
   d -= uSlide * (1.0 - smoothstep(uSup.x, uSup.y, x));
-  d -= uHinge * (1.0 - smoothstep(uSup.x, uSup.x + 7.0, x));
+  d -= uHinge * (1.0 - smoothstep(uSup.x, uSup.x + 7.0 * uK, x));
   float m = clamp((x - uSup.y) / (uSup.z - uSup.y), 0.0, 1.0);
   d -= uTendon * 0.9 * sin(3.14159265 * m);
   float shape = sin(3.14159265 * m);
@@ -46,6 +50,11 @@ float vdDisp(float x){
   d += uVib * shape;
   return d;
 }
+float vdHaunch(float x){
+  float a = max(0.0, 1.0 - abs(x - uSup.y) / uHaunchLen);
+  float b = max(0.0, 1.0 - abs(x - uSup.z) / uHaunchLen);
+  return uHaunch * max(a * a, b * b);
+}
 `
 
 export function dispAt(x: number) {
@@ -53,11 +62,11 @@ export function dispAt(x: number) {
     const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
     return t * t * (3 - 2 * t)
   }
-  const [x0, x1, x2, x3] = SUPPORTS
+  const { x: x0, y: x1, z: x2, w: x3 } = GU.uSup.value
   let d = 0
   d -= GU.uSettle.value * s(x0, x1, x) * (1 - s(x1, x2, x))
   d -= GU.uSlide.value * (1 - s(x0, x1, x))
-  d -= GU.uHinge.value * (1 - s(x0, x0 + 7, x))
+  d -= GU.uHinge.value * (1 - s(x0, x0 + 7 * GU.uK.value, x))
   const m = Math.min(1, Math.max(0, (x - x1) / (x2 - x1)))
   d -= GU.uTendon.value * 0.9 * Math.sin(Math.PI * m)
   let shape = Math.sin(Math.PI * m)
@@ -71,8 +80,9 @@ export type PatchOptions = {
   instanced?: boolean
   deform?: boolean
   texScale?: number
-  surface?: 'concrete' | 'asphalt' | 'steel' | 'plain'
+  surface?: 'concrete' | 'asphalt' | 'asphalt4' | 'steel' | 'plain'
   restX?: number
+  haunch?: boolean
 }
 
 export type Patched = THREE.MeshStandardMaterial & { userData: { hi: { value: THREE.Vector3 }; restX: { value: number }; xray: { value: number } } }
@@ -86,7 +96,7 @@ export function patch<T extends THREE.Material>(mat: T, o: PatchOptions = {}): T
   mat.userData.hi = hi
   mat.userData.restX = restX
   mat.userData.xray = xray
-  const defines = `${o.instanced ? '#define VD_INSTANCED\n' : ''}${o.deform ? '#define VD_DEFORM\n' : ''}${texScale.value ? '#define VD_BOXUV\n' : ''}#define VD_${surface.toUpperCase()}\n`
+  const defines = `${o.instanced ? '#define VD_INSTANCED\n' : ''}${o.deform ? '#define VD_DEFORM\n' : ''}${texScale.value ? '#define VD_BOXUV\n' : ''}${o.haunch ? '#define VD_HAUNCH\n' : ''}#define VD_${surface.toUpperCase()}\n`
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, GU, { uHi: hi, uRestX: restX, uTexScale: texScale, uXray: xray })
     shader.vertexShader = shader.vertexShader
@@ -104,7 +114,7 @@ export function patch<T extends THREE.Material>(mat: T, o: PatchOptions = {}): T
       )
       .replace(
         '#include <begin_vertex>',
-        `vec3 transformed = vec3(position);\n float vdX = position.x + vdRest;\n#ifdef VD_DEFORM\n transformed.y += vdDisp(vdX);\n#endif\n vVd = vec3(vdX, position.y, position.z); vVdN = normal;`,
+        `vec3 transformed = vec3(position);\n float vdX = position.x + vdRest;\n#ifdef VD_DEFORM\n transformed.y += vdDisp(vdX);\n#endif\n#ifdef VD_HAUNCH\n if (position.y < 0.0) transformed.y -= vdHaunch(vdX);\n#endif\n vVd = vec3(vdX, position.y, position.z); vVdN = normal;`,
       )
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -123,20 +133,21 @@ export function patch<T extends THREE.Material>(mat: T, o: PatchOptions = {}): T
  float vdStreak = smoothstep(0.62, 0.95, vdNoise(vec2(vdPt.x * 2.6, vdPt.y * 0.12))) * step(vdAn.y, 0.6);
  diffuseColor.rgb *= vdGrime * (1.0 - 0.22 * vdStreak);
  if (uDsi > 0.005) {
- float vdDens = uDsi * (0.3 + 0.7 * max(max(uCrackK * vdG(vVd.x, uSup.y, 6.0), uCrackT * vdG(vVd.x, uMid, 10.0)), uCrackH * vdG(vVd.x, uSup.x, 6.0)));
- float vdShow = smoothstep(1.0 - vdDens, 1.12 - vdDens, vdNoise(vdPt * 0.5 + 7.0));
+ float vdDens = uDsi * (0.3 + 0.7 * max(max(uCrackK * vdG(vVd.x, uSup.y, 6.0 * uK), uCrackT * vdG(vVd.x, uMid, 10.0 * uK)), uCrackH * vdG(vVd.x, uSup.x, 6.0 * uK)));
+ vec2 vdPk = vdPt / sqrt(uK);
+ float vdShow = smoothstep(1.0 - vdDens, 1.12 - vdDens, vdNoise(vdPt * 0.5 / uK + 7.0));
  if (vdShow > 0.001) {
- float vdN = vdFbm(vdPt * 1.25);
+ float vdN = vdFbm(vdPk * 1.25);
  float vdRidge = smoothstep(0.935, 0.985, 1.0 - abs(2.0 * vdN - 1.0));
- float vdF = fract(vVd.x * 1.35 + vdNoise(vec2(vVd.x * 0.7, 3.1)) * 0.35 + vdNoise(vdPt * 2.0) * 0.08);
+ float vdF = fract(vVd.x * 1.35 / sqrt(uK) + vdNoise(vec2(vVd.x * 0.7, 3.1)) * 0.35 + vdNoise(vdPk * 2.0) * 0.08);
  float vdFlex = (1.0 - smoothstep(0.0, 0.03, min(vdF, 1.0 - vdF))) * step(vdAn.y, 0.6) * smoothstep(0.1, -0.5, vVd.y);
  vdCrack = max(vdRidge, vdFlex * 0.9) * vdShow;
  }
  }
  diffuseColor.rgb *= 1.0 - 0.78 * vdCrack;
- float vdSoffit = step(vVdN.y, -0.6);
+ float vdSoffit = step(vVdN.y, -0.6) * step(vVd.y, -uDepth * 0.4);
  float vdEdge = abs(vVd.x - uSpallC) - 0.5 * uSpallL + (vdNoise(vVd.xz * 1.7) - 0.5) * 0.9;
- vdSpall = vdSoffit * step(0.01, uSpallL) * (1.0 - smoothstep(-0.15, 0.15, vdEdge)) * step(abs(vVd.z), 2.25);
+ vdSpall = vdSoffit * step(0.01, uSpallL) * (1.0 - smoothstep(-0.15, 0.15, vdEdge)) * step(abs(vVd.z), uSoffitHW);
  float vdBar = 1.0 - smoothstep(0.0, 0.025, abs(fract(vVd.z / 0.16) - 0.5) - 0.44);
  vec3 vdRust = mix(vec3(0.5, 0.47, 0.43), vec3(0.55, 0.28, 0.12), vdBar * smoothstep(0.25, 0.65, vdNoise(vVd.xz * 3.0)));
  diffuseColor.rgb = mix(diffuseColor.rgb, vdRust * (0.75 + 0.35 * vdNoise(vVd.xz * 6.0)), vdSpall);
@@ -149,6 +160,14 @@ export function patch<T extends THREE.Material>(mat: T, o: PatchOptions = {}): T
  float vdLaneE = step(abs(abs(vVd.z) - 3.35), 0.07);
  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78), max(vdLaneC, vdLaneE) * 0.85);
  diffuseColor.rgb *= 0.9 + 0.1 * vdNoise(vVd.xz * 0.4);
+#endif
+#if defined(VD_ASPHALT4)
+ float vdAz = abs(vVd.z);
+ float vdC = step(abs(vdAz - 0.18), 0.07);
+ float vdD = step(abs(vdAz - 3.5), 0.08) * step(0.62, fract(vVd.x / 12.0));
+ float vdE = step(abs(vdAz - 6.75), 0.1);
+ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8), max(max(vdC, vdD), vdE) * 0.85);
+ diffuseColor.rgb *= 0.9 + 0.1 * vdNoise(vVd.xz * 0.3);
 #endif`,
       )
       .replace(
@@ -211,4 +230,19 @@ export function softSprite() {
   noiseTex = new THREE.CanvasTexture(c)
   noiseTex.colorSpace = THREE.SRGBColorSpace
   return noiseTex
+}
+
+export const DISSOLVE = { value: 0 }
+
+export function dissolve<T extends THREE.Material>(mat: T, key: string): T {
+  const prev = mat.onBeforeCompile
+  mat.onBeforeCompile = (shader, r) => {
+    prev.call(mat, shader, r)
+    shader.uniforms.uFade = DISSOLVE
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uFade;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (uFade > 0.001 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) < uFade) discard;')
+  }
+  mat.customProgramCacheKey = () => `vd-dissolve-${key}`
+  return mat
 }
