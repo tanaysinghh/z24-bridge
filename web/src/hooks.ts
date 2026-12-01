@@ -9,12 +9,14 @@ function subscribeMotion(cb: () => void) {
   return () => m.removeEventListener('change', cb)
 }
 
+export const FORCE_REDUCED = typeof location !== 'undefined' && new URLSearchParams(location.search).get('motion') === 'reduce'
+
+export function prefersReducedMotion() {
+  return FORCE_REDUCED || window.matchMedia(QUERY).matches
+}
+
 export function useReducedMotion() {
-  return useSyncExternalStore(
-    subscribeMotion,
-    () => window.matchMedia(QUERY).matches,
-    () => false,
-  )
+  return useSyncExternalStore(subscribeMotion, prefersReducedMotion, () => false)
 }
 
 export function useSeenOnce<T extends Element>(ref: RefObject<T | null>, threshold = 0.2) {
