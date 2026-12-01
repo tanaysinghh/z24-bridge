@@ -102,6 +102,18 @@ export default function Shell() {
   const setApi = useStore((s) => s.setApi)
 
   useEffect(() => {
+    if (route !== '/dashboard') return
+    const sync = () => {
+      const m = location.hash.match(/^#results\/([a-z0-9]+)/)
+      const id = m?.[1] as TabId | undefined
+      if (id && TABS.some(([t]) => t === id)) setTabState(id)
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [route])
+
+  useEffect(() => {
     if (route === '/app') setAppVisited(true)
     if (route !== '/app') cancelSequence()
     useStore.getState().setHeroPaused(route !== '/app')
