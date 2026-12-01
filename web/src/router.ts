@@ -30,7 +30,13 @@ function emit() {
   listeners.forEach((l) => l())
 }
 
-if (typeof window !== 'undefined') window.addEventListener('popstate', emit)
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', emit)
+  window.addEventListener('hashchange', () => {
+    redirectLegacy()
+    emit()
+  })
+}
 
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
   const url = new URL(to, location.origin)
